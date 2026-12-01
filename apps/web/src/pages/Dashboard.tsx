@@ -1,8 +1,9 @@
 /** Port `dashboard()` và `catalog()` + `projectTable()` của v8 — số liệu tổng hợp lấy từ digest đã lọc quyền (PLAN §6.5). */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { Alert } from 'antd';
 import { C, Dataset, catalogFilter, dateText, overdue, registers, tvnd, type DigestAlert, type Row } from '@goithau/shared';
-import { Btn, FilterSelect, IconBtn, Icon, Kpi, PageHead, Panel, Pill, ScopeSelect, SearchBox, StagePill, Table, Track, Empty } from '../ui';
+import { Btn, DataTable, Empty, FilterSelect, Icon, IconBtn, Kpi, KpiRow, PageHead, Panel, Pill, ScopeSelect, SearchBox, StagePill, TableTools, Toolbar, Track, type Column } from '../ui';
 import { canNow, useStore } from '../store';
 import { openProjectEditor, openRecord } from '../components/RecordDialog';
 import { useView } from '../components/RegisterPage';
@@ -14,10 +15,46 @@ export function ProjectTable({ ps }: { ps: Row[] }) {
   const digests = useStore((s) => s.digests);
   const today = useStore((s) => s.boot?.serverToday ?? '');
   const ds = useMemo(() => new Dataset(ps, today), [ps, today]);
+  const columns: Column<Row>[] = [
+    {
+      key: 'title',
+      title: 'Gói thầu / Chủ đầu tư',
+      primary: true,
+      className: () => 'ui-name',
+      render: (p) => (
+        <>
+          <Link className="ui-link" to={`/projects/${p.id}`}>
+            {p.title}
+          </Link>
+          <small className="ui-sub">{[p.code, p.client].filter(Boolean).join(' · ')}</small>
+        </>
+      ),
+    },
+    { key: 'stage', title: 'Giai đoạn', render: (p) => <StagePill stage={p.stage} /> },
+    { key: 'owner', title: 'Phụ trách', render: (p) => p.owner || '—' },
+    {
+      key: 'progress',
+      title: 'Tiến độ',
+      className: () => 'ui-progress',
+      render: (p) => {
+        const pct = digests[p.id]?.progress?.actual ?? null;
+        return pct === null ? (
+          '—'
+        ) : (
+          <>
+            {pct}%<Track percent={pct} label={'Tiến độ ' + (p.code ?? '')} />
+          </>
+        );
+      },
+    },
+    { key: 'due', title: 'Hạn bàn giao', className: (p) => 'ui-nowrap' + (overdue(ds, p) ? ' ui-late' : ''), render: (p) => dateText(p.due) },
+    { key: 'revised', title: 'HĐ điều chỉnh', className: () => 'ui-num', render: (p) => money(digests[p.id]?.financial?.revised) },
+    { key: 'actions', title: '', actions: true, className: () => 'ui-row-actions', render: (p) => (canNow(p.id, 'project', 'edit') ? <IconBtn icon="edit" label="Sửa gói thầu" onClick={() => openProjectEditor(p)} /> : null) },
+  ];
   return (
     <>
       {ps.length ? (
-        <div className="ui-table-tools">
+        <TableTools>
           <ExportButton
             name="Danh mục gói thầu"
             columns={[
@@ -32,43 +69,9 @@ export function ProjectTable({ ps }: { ps: Row[] }) {
             ]}
             rows={ps.map((p) => ({ ...p, stage: C.stages[p.stage], progress: digests[p.id]?.progress?.actual ?? '', revised: digests[p.id]?.financial?.revised ?? '' }))}
           />
-        </div>
+        </TableTools>
       ) : null}
-      <Table heads={['Gói thầu / Chủ đầu tư', 'Giai đoạn', 'Phụ trách', 'Tiến độ', 'Hạn bàn giao', 'HĐ điều chỉnh', '']} count={ps.length} className="ui-cards">
-        {ps.map((p) => {
-          const pct = digests[p.id]?.progress?.actual ?? null;
-          return (
-            <tr key={p.id}>
-              <td className="name-cell" data-label="Gói thầu">
-                <Link className="text-btn" to={`/projects/${p.id}`}>
-                  {p.title}
-                </Link>
-                <small>{[p.code, p.client].filter(Boolean).join(' · ')}</small>
-              </td>
-              <td data-label="Giai đoạn">
-                <StagePill stage={p.stage} />
-              </td>
-              <td data-label="Phụ trách">{p.owner || '—'}</td>
-              <td className="progress-cell" data-label="Tiến độ">
-                {pct === null ? (
-                  '—'
-                ) : (
-                  <>
-                    {pct}%<Track percent={pct} label={'Tiến độ ' + (p.code ?? '')} />
-                  </>
-                )}
-              </td>
-              <td className={'nowrap ' + (overdue(ds, p) ? 'late' : '')} data-label="Hạn bàn giao">
-                {dateText(p.due)}
-              </td>
-              <td className="num" data-label="HĐ điều chỉnh">
-                {money(digests[p.id]?.financial?.revised)}
-              </td>
-              <td>{canNow(p.id, 'project', 'edit') ? <IconBtn icon="edit" label="Sửa gói thầu" onClick={() => openProjectEditor(p)} /> : null}</td>
-            </tr>
-          );
-        })}
-      </Table>
+      <DataTable columns={columns} rows={ps} rowKey={(p) => p.id} cards />
     </>
   );
 }
@@ -93,52 +96,49 @@ export function Dashboard() {
   const open = (a: DigestAlert & { projectId: string }) => void openRecord({ id: a.id, type: a.type, project: a.projectId } as Row);
   return (
     <>
-      <section className="hero">
-        <div>
-          <small>ĐIỀU HÀNH DỰ ÁN XÂY LẮP</small>
-          <h1>Tổng quan gói thầu</h1>
-          <p>Theo dõi từ pháp lý, nguồn lực và thi công đến hoàn công, quyết toán và thu tiền.</p>
-        </div>
-        {boot?.user.canCreateProject ? (
-          <Btn icon="plus" onClick={() => openProjectEditor()}>
-            Thêm gói thầu
-          </Btn>
-        ) : null}
-      </section>
+      <PageHead
+        eyebrow="ĐIỀU HÀNH DỰ ÁN XÂY LẮP"
+        title="Tổng quan gói thầu"
+        subtitle="Theo dõi từ pháp lý, nguồn lực và thi công đến hoàn công, quyết toán và thu tiền."
+        action={
+          boot?.user.canCreateProject ? (
+            <Btn icon="plus" kind="primary" onClick={() => openProjectEditor()}>
+              Thêm gói thầu
+            </Btn>
+          ) : undefined
+        }
+      />
       {!projects.length ? (
-        <div className="storage-banner storage-empty">
-          <Icon name="info" />
-          <p>
-            <strong>Chưa có gói thầu nào bạn được phân quyền xem.</strong>
-            <br />
-            Liên hệ quản trị hoặc người quản lý gói để được gán vai trò{boot?.user.canCreateProject ? ', hoặc thêm gói thầu mới' : ''}.
-          </p>
-        </div>
+        <Alert
+          className="ui-banner"
+          type="info"
+          showIcon
+          title={<strong>Chưa có gói thầu nào bạn được phân quyền xem.</strong>}
+          description={'Liên hệ quản trị hoặc người quản lý gói để được gán vai trò' + (boot?.user.canCreateProject ? ', hoặc thêm gói thầu mới' : '') + '.'}
+        />
       ) : null}
-      <div className="kpis">
+      <KpiRow>
         <Kpi title="Gói thầu đang mở" value={ps.filter((p) => p.stage < 6).length} foot={ps.length + ' gói trong danh mục'} icon="folder" />
         <Kpi title="Giá trị hợp đồng" value={money(sumOf('revised'))} foot="Trước VAT, gồm phát sinh đã duyệt" icon="wallet" color="purple" />
         <Kpi title="Vấn đề cần xử lý" value={alerts.length} foot={alerts.filter((a) => a.overdue).length + ' mục quá hạn'} icon="alert" color="amber" />
         <Kpi title="Công nợ phải thu" value={money(sumOf('receivable'))} foot={money(sumOf('late')) + ' quá hạn ngoài giữ lại'} icon="trend" color="green" />
-      </div>
-      <div className="grid2">
+      </KpiRow>
+      <div className="ui-grid2">
         <Panel title="Phân bổ theo giai đoạn" subtitle="Số gói thầu tại từng giai đoạn">
-          <div className="panel-body">
-            {counts.map((n, i) => (
-              <div className="chart-row" key={i}>
-                <span>{C.stages[i]}</span>
-                <Track percent={Math.round((n / max) * 100)} label={C.stages[i]!} />
-                <strong>{n}</strong>
-              </div>
-            ))}
-          </div>
+          {counts.map((n, i) => (
+            <div className="ui-chart-row" key={i}>
+              <span>{C.stages[i]}</span>
+              <Track percent={Math.round((n / max) * 100)} label={C.stages[i]!} />
+              <strong>{n}</strong>
+            </div>
+          ))}
         </Panel>
         <Panel title="Cảnh báo điều hành" subtitle="Hồ sơ, tiến độ, nguồn lực, chất lượng và công nợ">
-          <div className="panel-body alerts">
-            {top.length ? (
-              top.map((a) => (
-                <button type="button" className="alert" key={a.id} onClick={() => open(a)}>
-                  <span className={'tile ' + (a.overdue ? 'red' : 'amber')}>
+          {top.length ? (
+            <div className="ui-alerts">
+              {top.map((a) => (
+                <button type="button" className="ui-alert-item" key={a.id} onClick={() => open(a)}>
+                  <span className={'ui-kpi-icon ui-tone-' + (a.overdue ? 'red' : 'amber')}>
                     <Icon name={registers[a.type]?.icon ?? 'file'} />
                   </span>
                   <span>
@@ -146,11 +146,11 @@ export function Dashboard() {
                     <small>{a.caption}</small>
                   </span>
                 </button>
-              ))
-            ) : (
-              <Empty message="Chưa có cảnh báo đang mở." />
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <Empty message="Chưa có cảnh báo đang mở." />
+          )}
         </Panel>
       </div>
       <Panel title="Danh mục gói thầu" subtitle="Mở từng gói để xem checklist và các mảng nghiệp vụ." action={<ScopeSelect value={view.scope} onChange={(scope) => setView({ scope })} />}>
@@ -178,10 +178,10 @@ export function Catalog() {
           ) : undefined
         }
       />
-      <div className="filters filterbar">
+      <Toolbar>
         <SearchBox placeholder="Tìm gói thầu, CĐT, người phụ trách" value={view.query} onChange={(query) => setView({ query })} />
         <FilterSelect label="Giai đoạn" entries={[['', 'Tất cả giai đoạn'], ...C.stages.map((l, i) => [String(i), l] as const)]} value={view.status} onChange={(status) => setView({ status })} />
-      </div>
+      </Toolbar>
       <Panel title="Gói thầu">
         <ProjectTable ps={ps} />
       </Panel>

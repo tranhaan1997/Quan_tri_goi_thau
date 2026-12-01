@@ -1,12 +1,13 @@
 /** Port `projectPage()` + `projectFacts()` (v8): tiêu đề, 11 tab + Thành viên, tab Tổng quan gói. */
 import { useRef, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Button, Collapse, Tabs } from 'antd';
+import { CheckCircleOutlined } from '@ant-design/icons';
 import {
   C,
   canAdvance,
   dateText,
   executionStatus,
-  groups,
   legalStatus,
   passed,
   projectTabs,
@@ -15,22 +16,26 @@ import {
   type Dataset,
   type Row,
 } from '@goithau/shared';
-import { Btn, Empty, Icon, IconBtn, Kpi, PageHead, Panel, Pill, StagePill, confirmDialog } from '../ui';
+import { Btn, Empty, Facts, IconBtn, Kpi, KpiRow, Loading, PageHead, Panel, Pill, Stack, StagePill, Toolbar, confirmDialog } from '../ui';
 import { canNow, run, useStore } from '../store';
 import { getBlob, post, saveBlob } from '../lib/api';
 import { exportElementPdf } from '../lib/pdf';
 import { newRecord, openProjectEditor, openRecord } from '../components/RecordDialog';
 import { usePageDataset } from '../components/RegisterPage';
+import { tabLabel } from '../lib/nav';
 import { ModulePage } from './modules/ModulePage';
 import { Members } from './Members';
 
-const NAV = new Map(groups.flatMap(([, entries]) => entries.map(([k, l]) => [k, l] as const)));
-export const tabLabel = (tab: string) => (tab === 'summary' ? 'Tổng quan gói' : tab === 'members' ? 'Thành viên' : NAV.get(tab) ?? tab);
+export { tabLabel } from '../lib/nav';
 
 /** Nút "Xem nguồn" → tab nguồn của gói (v8 `actionLink`). */
 export function ActionLink({ p, page, label }: { p: Row; page: string; label: string }) {
   const navigate = useNavigate();
-  return <Btn onClick={() => navigate(`/projects/${p.id}/${page}`)}>{label}</Btn>;
+  return (
+    <Btn size="small" onClick={() => navigate(`/projects/${p.id}/${page}`)}>
+      {label}
+    </Btn>
+  );
 }
 
 function projectFacts(ds: Dataset, p: Row, financeView: boolean, link: (page: string) => ReactNode): [string, ReactNode][] {
@@ -45,7 +50,7 @@ function projectFacts(ds: Dataset, p: Row, financeView: boolean, link: (page: st
       '—'
     );
   const stateLine = (values: [string, string], page: string) => (
-    <div className="state-line">
+    <div className="ui-state-line">
       <Pill value={values[0]} color={values[1]} />
       {link(page)}
     </div>
@@ -68,7 +73,7 @@ function projectFacts(ds: Dataset, p: Row, financeView: boolean, link: (page: st
     ['Giá hợp đồng gồm VAT', price('contract')],
     ['Ngày bắt đầu', dateBlock(p.startStatus, p.start)],
     ['Ngày hoàn thành', dateBlock(p.dueStatus, p.due)],
-    ['Nội dung công việc chính', <span key="m" className="log">{show(p.mainWork)}</span>],
+    ['Nội dung công việc chính', <span key="m" className="ui-log">{show(p.mainWork)}</span>],
   ];
 }
 
@@ -84,13 +89,13 @@ function Summary({ p, ds }: { p: Row; ds: Dataset }) {
   const canEditGates = canNow(p.id, 'gates', 'edit');
   const facts = projectFacts(ds, p, canNow(p.id, 'finance', 'view'), (page) => (canNow(p.id, page === 'docs' ? 'docs' : 'tasks', 'view') ? <ActionLink p={p} page={page} label="Xem nguồn" /> : null));
   const gateList = (list: Row[]) => (
-    <div className="gate-list">
+    <div className="ui-gate-list">
       {list.map((r) => (
-        <div className="gate-row" key={r.id}>
-          <Icon name="check" />
-          <span>
+        <div className="ui-gate-row" key={r.id}>
+          <CheckCircleOutlined className="ui-gate-check" />
+          <span className="ui-gate-text">
             {r.title}
-            <small className="muted">{(r.owner || 'Chưa phân công') + (r.due ? ' · ' + dateText(r.due) : '')}</small>
+            <small className="ui-sub">{(r.owner || 'Chưa phân công') + (r.due ? ' · ' + dateText(r.due) : '')}</small>
           </span>
           <Pill value={r.status} />
           <IconBtn icon={canEditGates ? 'edit' : 'info'} label={canEditGates ? 'Cập nhật điều kiện' : 'Xem điều kiện'} onClick={() => openRecord(r)} />
@@ -112,9 +117,10 @@ function Summary({ p, ds }: { p: Row; ds: Dataset }) {
         useStore.getState().closeDialog();
       },
     });
+  const previous = allGates.filter((r) => r.stage < p.stage);
   return (
     <div ref={ref}>
-      <div className="actions ui-report-actions">
+      <Toolbar className="ui-report-actions">
         <Btn icon="download" onClick={() => ref.current && exportElementPdf(ref.current, `Bao-cao-goi-thau_${p.code || 'khong-ma'}`, 'Báo cáo tổng quan gói thầu · ' + p.title)}>
           Xuất PDF báo cáo gói
         </Btn>
@@ -123,28 +129,21 @@ function Summary({ p, ds }: { p: Row; ds: Dataset }) {
           onClick={() =>
             getBlob(`/projects/${p.id}/export.xlsx`)
               .then((b) => saveBlob(b, `Goi-thau_${(p.code || 'khong-ma').replace(/[^\w.-]+/g, '-')}.xlsx`))
-              .catch((e) => useStore.getState().toast((e as Error).message))
+              .catch((e) => useStore.getState().toast((e as Error).message, 'error'))
           }
         >
           Xuất Excel toàn gói
         </Btn>
-      </div>
-      <div className="kpis three">
+      </Toolbar>
+      <KpiRow three>
         <Kpi title="Tiến độ thực tế" value={progressData.actual === null ? '—' : progressData.actual + '%'} foot={progressData.plan === null ? 'Chưa có công việc' : 'Kế hoạch ' + progressData.plan + '%'} icon="calendar" />
         <Kpi title="Giá trị HĐ điều chỉnh" value={fin ? tvnd(fin.revised) : '—'} foot="Trước VAT" icon="wallet" color="purple" />
         <Kpi title="Công nợ phải thu" value={fin ? tvnd(fin.receivable) : '—'} foot="Gồm VAT, sau thu và bù trừ" icon="trend" color="green" />
-      </div>
-      <div className="stack">
+      </KpiRow>
+      <Stack>
         <Panel title="Thông tin gói thầu">
-          <div className="project-facts">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <small>{label}</small>
-                {value}
-              </div>
-            ))}
-          </div>
-          {p.notes ? <div className="panel-body log">{p.notes}</div> : null}
+          <Facts items={facts} className="ui-project-facts" />
+          {p.notes ? <div className="ui-log ui-note" style={{ marginTop: 12 }}>{p.notes}</div> : null}
         </Panel>
         {canNow(p.id, 'gates', 'view') ? (
           <Panel
@@ -152,7 +151,7 @@ function Summary({ p, ds }: { p: Row; ds: Dataset }) {
             subtitle={p.stage === 6 ? 'Gói thầu đã đóng.' : C.stages[p.stage] + ' · ' + outstanding.length + ' điều kiện chưa đạt đến giai đoạn hiện tại.'}
             action={
               p.stage === 6 ? undefined : (
-                <div className="actions">
+                <>
                   {canEditGates ? (
                     <Btn icon="plus" onClick={() => newRecord('gates', p.id)}>
                       Thêm điều kiện
@@ -164,25 +163,24 @@ function Summary({ p, ds }: { p: Row; ds: Dataset }) {
                         Chuyển giai đoạn
                       </Btn>
                     ) : (
-                      <button className="btn" type="button" disabled>
-                        Chuyển giai đoạn
-                      </button>
+                      <Button disabled>Chuyển giai đoạn</Button>
                     )
                   ) : null}
-                </div>
+                </>
               )
             }
           >
-            {current.length ? gateList(current) : <Empty message="Không có điều kiện ở giai đoạn hiện tại." />}
+            {current.length ? <div className="ui-gate-current">{gateList(current)}</div> : <Empty message="Không có điều kiện ở giai đoạn hiện tại." />}
             {p.stage > 0 ? (
-              <details className="panel-body">
-                <summary>Điều kiện các giai đoạn trước</summary>
-                {gateList(allGates.filter((r) => r.stage < p.stage))}
-              </details>
+              <Collapse
+                className="ui-gate-history"
+                size="small"
+                items={[{ key: 'prev', label: 'Điều kiện các giai đoạn trước', forceRender: true, children: gateList(previous) }]}
+              />
             ) : null}
           </Panel>
         ) : null}
-      </div>
+      </Stack>
     </div>
   );
 }
@@ -208,14 +206,14 @@ export function ProjectPage() {
           ) : undefined
         }
       />
-      <div className="tabs" aria-label="Nghiệp vụ theo gói">
-        {tabs.map((t) => (
-          <Link key={t} to={`/projects/${id}/${t}`} className={'btn ' + (t === tab ? 'current' : '')} onClick={() => t === tab && navigate(`/projects/${id}/${t}`)}>
-            {tabLabel(t)}
-          </Link>
-        ))}
-      </div>
-      {loading ? <Empty message="Đang tải dữ liệu gói thầu…" /> : tab === 'summary' ? <Summary p={project} ds={ds} /> : tab === 'members' ? <Members projectId={id} /> : <ModulePage module={tab} project={project} />}
+      <Tabs
+        className="ui-project-tabs"
+        aria-label="Nghiệp vụ theo gói"
+        activeKey={tab}
+        onChange={(t) => navigate(`/projects/${id}/${t}`)}
+        items={tabs.map((t) => ({ key: t, label: tabLabel(t) }))}
+      />
+      {loading ? <Loading message="Đang tải dữ liệu gói thầu…" /> : tab === 'summary' ? <Summary p={project} ds={ds} /> : tab === 'members' ? <Members projectId={id} /> : <ModulePage module={tab} project={project} />}
     </>
   );
 }

@@ -31,7 +31,7 @@ Người dùng (LAN / VPN / tên miền nội bộ) ──HTTPS──► web (Ng
 | `SESSION_MAX_AGE_HOURS` | Phiên hết hạn sau N giờ không hoạt động (mặc định 720 = 30 ngày; §13 #15) |
 | `TRUST_PROXY` | Số lớp proxy tin cậy trước api (nginx = 1; thêm reverse proxy phía trước = 2) |
 | `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES` | Sai N lần trong 15 phút (theo email hoặc IP) → khóa tạm M phút |
-| `ADMIN_EMAIL` | Email tài khoản quản trị đầu tiên do seed tạo |
+| `ADMIN_EMAIL` | Email hoặc tên đăng nhập (vd. `admin`, T17) của tài khoản quản trị đầu tiên do seed tạo |
 | `APP_VERSION` | Phiên bản hiển thị ở chân trang |
 | `APP_TODAY` | **Chỉ test/staging/đào tạo**: cố định "hôm nay". Production để trống |
 | `TLS_CERT_DIR` | Thư mục `tls.crt` + `tls.key` (có → HTTPS 443; không → HTTP sau reverse proxy). Portainer: dùng đường dẫn tuyệt đối |

@@ -17,7 +17,7 @@
 9. Constructor NestJS: `@Inject(Lớp)` cho **mọi** tham số (tsx không phát decorator metadata → thiếu là `undefined` lúc chạy).
 10. **Không sửa migration đã áp dụng** ở môi trường dùng chung; migration phải chạy được trên dữ liệu có sẵn; thay đổi phá vỡ dùng expand/contract.
 11. **Không chạy test API/Playwright vào CSDL không phải máy cục bộ** (test xóa toàn bộ dữ liệu). Chốt chặn `apps/api/test/db-guard.ts`: chỉ `localhost` và tên CSDL chứa `test`. Không commit bí mật, chứng chỉ, dữ liệu thật, `infra/.env`.
-12. Giao diện qua `apps/web/src/ui.tsx`; **cấm** `window.alert/confirm/prompt`; không thêm quy tắc vào `legacy.css`; kiểm 1440 và 390px.
+12. Giao diện Ant Design 6 qua `apps/web/src/ui.tsx` (quyết định T14); **cấm** `window.alert/confirm/prompt`; CSS bổ sung chỉ ở `styles/app.css` (tiền tố `ui-`); không dùng API antd lỗi thời (cảnh báo làm Playwright đỏ); kiểm 1440 và 390px.
 13. Tệp chỉ qua `StorageService`; xem trước chỉ loại an toàn với CSP sandbox; xuất Excel **chặn công thức** (`safeCell`).
 14. Biến môi trường mới: cập nhật đồng thời `infra/.env.example`, khối env của `infra/docker-compose.prod.yml`, `docs/VAN_HANH.md` và env Playwright.
 15. Cập nhật tài liệu cùng mã; báo cáo trung thực phần chưa làm/chưa kiểm/bị bỏ qua. Test "xanh" có thể do bị bỏ qua — luôn đọc số `skipped` (phải = 0).

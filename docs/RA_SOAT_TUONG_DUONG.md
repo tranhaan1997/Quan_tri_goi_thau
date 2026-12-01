@@ -15,7 +15,7 @@
 | Golden lưới biên (`units.golden.test.ts`) | **16/16**: chuỗi/ngày/số, `validatedFields` mọi trường × 29 giá trị biên, `wfFields`/`formDefaults`/`catalogHeaders`, ≥ 5.000 tổ hợp dự báo phê duyệt, `stepOverrides`, quy tắc RACI/sơ đồ/hóa đơn, CSV, sơ đồ mẫu (cùng ID, cùng path SVG), `fitDiagramScale`, khẳng định `tests/raci.cjs` |
 | Mutation test | Cài lỗi cố ý vào `overdue` và quy tắc báo cáo ngày → golden đỏ ngay |
 | Kiểm thử mô hình oracle v8 ↔ API thật (`apps/api/test/model.test.ts`) | 4 seed × 80 thao tác: **0 sai khác** (sau khi sửa T1 — lỗi làm tròn số thực của Prisma do chính bộ kiểm này phát hiện) |
-| API tích hợp (`api.test.ts`) | **16/16** |
+| API tích hợp (`api.test.ts`) | **17/17** (thêm test tên đăng nhập — T17) |
 | Ma trận quyền (`permissions.test.ts`) | **12/12** (5 vai trò mẫu × mọi route trong `ROUTE_RULES` × gói gán/không gán; quyền mức trường; chống leo thang; tệp) |
 | Số test bị bỏ qua | 0 |
 
@@ -123,8 +123,10 @@
 
 
 ## Kết quả kiểm tự động giao diện (cập nhật 01/12/2026)
+- **Sau khi chuyển giao diện sang Ant Design 6 (T14)**: so khớp từng ô 30 sổ × 5 gói với `registerTable` của v8 vẫn đạt (bảng là Table antd, chỉ lấy dòng dữ liệu `tr.ant-table-row`); Playwright 6/6 xanh với cùng luồng và điều kiện kiểm, không lỗi/cảnh báo console; kiểm bằng mắt 1440 và 390px các trang Tổng quan, Trang gói, hộp thoại bản ghi, Sơ đồ tổ chức, Quản trị. Khác biệt hiển thị đã duyệt: xem T14.
+- **Thanh điều hướng (02/12/2026)**: thu gọn/mở rộng trên máy tính (T15); màu trở lại bảng màu tối của v8 (T16) — kiểm bằng mắt 1440px (mở rộng, thu gọn có tooltip) và 390px (ngăn kéo); Playwright 7/7, so khớp ô 30 sổ × 5 gói vẫn đạt.
 - **So khớp giao diện (vitest + jsdom, `apps/web/src/parity.test.tsx`)**: với bộ dữ liệu đào tạo và ngày 01/12/2026, văn bản tiêu đề cột và **mọi ô** của `RegisterTable` (30 sổ × 5 gói, > 300 dòng) trùng khớp HTML do `registerTable` của v8 sinh. Ngoại lệ đã duyệt: cột thao tác cuối (bản mới thêm số tệp đính kèm), nút "Xuất Excel" (nâng cấp đợt 1).
-- **Playwright** (`apps/web/e2e`): 6/6 xanh — tạo gói → điều kiện → "Không áp dụng" thiếu lý do bị chặn → chuyển giai đoạn; hồ sơ thầu ẩn/hiện trường + dự báo; phân quyền Nhập liệu (không thấy P&L, không sửa gói); 409 hai người cùng sửa; di động 390/360px không cuộn ngang, ngăn kéo điều hướng.
+- **Playwright** (`apps/web/e2e`): 7/7 xanh — tạo gói → điều kiện → "Không áp dụng" thiếu lý do bị chặn → chuyển giai đoạn; hồ sơ thầu ẩn/hiện trường + dự báo; phân quyền Nhập liệu (không thấy P&L, không sửa gói); 409 hai người cùng sửa; thanh điều hướng thu gọn/mở rộng (T15); di động 390/360px không cuộn ngang, ngăn kéo điều hướng.
 - **Duyệt tự động 27 trang/tab** (Chrome DevTools): không lỗi console.
 - **Chưa kiểm bằng mắt có người duyệt**: so sánh song song ảnh chụp v8 ↔ bản mới (`SO_SANH_BAN_THAT.md`), tệp PDF/PNG xuất ra.
 

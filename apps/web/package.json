@@ -12,7 +12,9 @@
     "test:ui": "playwright test"
   },
   "dependencies": {
+    "@ant-design/icons": "6.3.4",
     "@goithau/shared": "workspace:*",
+    "antd": "6.7.0",
     "dayjs": "^1.11.23",
     "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",

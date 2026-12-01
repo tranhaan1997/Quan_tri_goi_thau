@@ -14,7 +14,7 @@ import {
   type ModuleKey,
   type Row,
 } from '@goithau/shared';
-import { Btn, FilterSelect, Panel, PageHead, ScopeSelect, SearchBox } from '../ui';
+import { Btn, FilterSelect, Note, Panel, PageHead, ScopeSelect, SearchBox, Stack, TextBtn, Toolbar } from '../ui';
 import { canNow, itemsOf, useStore } from '../store';
 import { get } from '../lib/api';
 import { RegisterTable } from './RegisterTable';
@@ -106,19 +106,19 @@ export function RegisterPage({ type, p, ds, view, setView }: { type: string; p: 
   const opts = registerFilterOptions(type);
   return (
     <>
-      {p ? <p className="notes">{config.help}</p> : <PageHead title={config.label} subtitle={config.help} action={<AddButton type={type} p={null} />} />}
-      <div className="filters filterbar">
+      {p ? <Note>{config.help}</Note> : <PageHead title={config.label} subtitle={config.help} action={<AddButton type={type} p={null} />} />}
+      <Toolbar>
         {!p ? <ScopeSelect value={view.scope} onChange={(scope) => setView({ scope })} /> : null}
         <SearchBox placeholder="Tìm tên, đầu mối hoặc mã gói" value={view.query} onChange={(query) => setView({ query })} />
         <FilterSelect label="Lọc trạng thái" entries={opts.status as [string, string][]} value={view.status} onChange={(status) => setView({ status })} />
         {opts.kinds.length ? <FilterSelect label="Lọc nhóm" entries={opts.kinds as [string, string][]} value={view.group} onChange={(group) => setView({ group })} /> : null}
-      </div>
-      <div className="stack">
+      </Toolbar>
+      <Stack>
         <Panel title={config.label} action={p ? <AddButton type={type} p={p} /> : undefined}>
           <RegisterTable ds={ds} type={type} rows={rows} crossProject={!p} />
         </Panel>
         {type === 'tasks' ? <Timeline ds={ds} rows={taskTimelineRows(ds, rows)} /> : null}
-      </div>
+      </Stack>
     </>
   );
 }
@@ -140,26 +140,24 @@ export function Timeline({ ds, rows }: { ds: Dataset; rows: Row[] }) {
   if (!t) return null;
   return (
     <Panel title="Lịch thi công" subtitle="Thanh xanh nhạt biểu thị thời lượng kế hoạch, phần đậm biểu thị tỷ lệ hoàn thành.">
-      <div className="panel-body">
-        <div className="timeline-head">
-          <span>{dateText(t.start)}</span>
-          <span>{dateText(t.end)}</span>
-        </div>
-        {t.bars.map((b) => (
-          <div className="timeline-row" key={b.row.id + b.row.title}>
-            <button type="button" className="text-btn" onClick={() => openRecord(ds.lookup(b.row.id) ?? b.row)}>
-              {b.row.title}
-            </button>
-            <div className="timeline-track" title={dateText(b.row.start) + ' – ' + dateText(b.row.due) + ' · ' + num(b.row.actual) + '%'}>
-              {t.marker !== null ? <span className="marker" title="Hôm nay" style={{ left: t.marker + '%' }} /> : null}
-              <div className="timeline-bar" style={{ left: b.left + '%', width: b.width + '%' }}>
-                <span style={{ width: b.actual + '%' }} />
-              </div>
-            </div>
-            <small>{num(b.row.actual)}%</small>
-          </div>
-        ))}
+      <div className="ui-timeline-head">
+        <span>{dateText(t.start)}</span>
+        <span>{dateText(t.end)}</span>
       </div>
+      {t.bars.map((b) => (
+        <div className="ui-timeline-row" key={b.row.id + b.row.title}>
+          <span>
+            <TextBtn onClick={() => openRecord(ds.lookup(b.row.id) ?? b.row)}>{b.row.title}</TextBtn>
+          </span>
+          <div className="ui-timeline-track" title={dateText(b.row.start) + ' – ' + dateText(b.row.due) + ' · ' + num(b.row.actual) + '%'}>
+            {t.marker !== null ? <span className="ui-timeline-marker" title="Hôm nay" style={{ left: t.marker + '%' }} /> : null}
+            <div className="ui-timeline-bar" style={{ left: b.left + '%', width: b.width + '%' }}>
+              <span style={{ width: b.actual + '%' }} />
+            </div>
+          </div>
+          <small>{num(b.row.actual)}%</small>
+        </div>
+      ))}
     </Panel>
   );
 }
@@ -167,8 +165,8 @@ export function Timeline({ ds, rows }: { ds: Dataset; rows: Row[] }) {
 /** v8 `moduleScope()` — chọn gói cho trang yêu cầu gói (RACI, Sơ đồ, Danh mục). */
 export function ModuleScope({ view, setView }: { view: View; setView: (v: Partial<View>) => void }) {
   return (
-    <div className="filters filterbar">
+    <Toolbar>
       <ScopeSelect value={view.scope} onChange={(scope) => setView({ scope })} />
-    </div>
+    </Toolbar>
   );
 }

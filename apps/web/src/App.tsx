@@ -1,17 +1,22 @@
 /**
- * Khung ứng dụng (PLAN §8.1, §8.3): sidebar xanh đậm 3 nhóm như v8 (+ Quản trị), topbar breadcrumb "ACT Group / <trang>"
- * + logo, menu người dùng, tìm nhanh Ctrl+K, "Làm mới dữ liệu", số phiên bản; lazy load theo nhóm trang; menu lọc theo quyền.
- * Bỏ: Sao lưu, Nhập bản sao, dải "Dữ liệu riêng trên thiết bị này", "Dữ liệu cục bộ", "Dữ liệu & chia sẻ", minh họa.
+ * Khung ứng dụng trên Ant Design 6 (quyết định T14): Layout chuẩn — thanh điều hướng bên trái màu tối như v8 (T16) gồm 3 nhóm menu v8
+ * (+ Quản trị), header có breadcrumb "ACT Group / <trang>", tìm nhanh Ctrl+K, "Làm mới dữ liệu", menu người dùng; chân trang
+ * có số phiên bản. Máy tính (≥ 992px): thanh điều hướng thu gọn còn biểu tượng / mở rộng bằng nút trên header (T15), trạng thái
+ * nhớ theo trình duyệt. Điện thoại/máy tính bảng (< 992px): menu thành ngăn kéo (nút "Mở điều hướng"). Lazy load theo nhóm
+ * trang; menu lọc theo quyền. Chức năng giữ nguyên PLAN §8.1, §8.3.
  */
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Alert, Avatar, Breadcrumb, Button, Drawer, Dropdown, Grid, Input, Layout, Menu, Modal as AntModal, type InputRef, type MenuProps } from 'antd';
+import { MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { MODULE_KEYS, groups, normalized, shortRow, type ModuleKey } from '@goithau/shared';
-import { DialogHost, Icon, Modal, Toast, Empty } from './ui';
+import { DialogHost, Empty, Icon, Loading, Toast } from './ui';
 import { canNow, refreshAll, useStore } from './store';
 import { post } from './lib/api';
 import { Account, ForceChangePassword, Login } from './pages/Login';
 import { Catalog, Dashboard } from './pages/Dashboard';
-import { tabLabel } from './pages/ProjectPage';
+import { NAV, tabLabel } from './lib/nav';
+import { NAV_COLORS } from './theme';
 
 const ProjectPage = lazy(() => import('./pages/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const ModuleRoute = lazy(() => import('./pages/modules/ModulePage').then((m) => ({ default: m.ModuleRoute })));
@@ -19,7 +24,6 @@ const FinanceRoute = lazy(() => import('./pages/modules/Finance').then((m) => ({
 const History = lazy(() => import('./pages/History').then((m) => ({ default: m.History })));
 const Admin = lazy(() => import('./pages/admin/Admin').then((m) => ({ default: m.Admin })));
 
-const NAV = new Map(groups.flatMap(([, entries]) => entries.map(([k, l]) => [k, l] as const)));
 /** Đường dẫn của mục menu v8. */
 const pathOf = (key: string) => (key === 'home' ? '/' : key === 'projects' ? '/projects' : key === 'finance' ? '/finance' : key === 'history' ? '/history' : `/m/${key}`);
 /** Phân hệ cần Xem để hiện mục menu (ở ít nhất một gói hoặc Tất cả gói). */
@@ -37,59 +41,85 @@ function useVisibleMenu() {
     .filter(([, e]) => e.length);
 }
 
-function Sidebar({ onNavigate }: { onNavigate: () => void }) {
-  const menu = useVisibleMenu();
-  const boot = useStore((s) => s.boot);
-  const location = useLocation();
-  const active = (key: string) => {
-    const p = location.pathname;
-    if (key === 'home') return p === '/';
-    if (key === 'projects') return p.startsWith('/projects');
-    return p === pathOf(key);
-  };
+/**
+ * Trạng thái thu gọn thanh điều hướng (T15): chỉ là tiện ích hiển thị của từng người xem, lưu `localStorage` của trình
+ * duyệt — không phải dữ liệu nghiệp vụ. Trình duyệt chặn bộ nhớ (cửa sổ riêng tư…) → mặc định mở rộng, không báo lỗi.
+ */
+const SIDER_KEY = 'goithau.sider.collapsed';
+function readSiderCollapsed() {
+  try {
+    return window.localStorage.getItem(SIDER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function writeSiderCollapsed(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(SIDER_KEY, collapsed ? '1' : '0');
+  } catch {
+    /* không lưu được thì chỉ giữ trong phiên hiện tại */
+  }
+}
+
+/** Mục menu đang chọn theo đường dẫn. */
+function activeKey(pathname: string) {
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/projects')) return 'projects';
+  if (pathname.startsWith('/admin')) return 'admin';
+  if (pathname.startsWith('/m/')) return pathname.split('/')[2] ?? '';
+  return pathname.split('/')[1] ?? '';
+}
+
+function Brand() {
   return (
-    <aside className="sidebar" aria-label="Điều hướng chính">
-      <div className="brand">
-        <img className="brand-logo" src="/act-group-logo.jpg" alt="Logo ACT Group" />
-        <div>
-          <strong>ACT Group</strong>
-          <small>Quản trị gói thầu</small>
-        </div>
+    <div className="ui-brand">
+      <img className="ui-brand-logo" src="/act-group-logo.jpg" alt="Logo ACT Group" />
+      <div>
+        <strong>ACT Group</strong>
+        <small>Quản trị gói thầu</small>
       </div>
-      <div className="sidebody">
-        {menu.map(([group, entries]) => (
-          <div className="nav-group" key={group}>
-            <div className="nav-title">{group}</div>
-            {entries.map(([key, label, icon]) => (
-              <NavLink key={key} to={pathOf(key)} end={key === 'home'} onClick={onNavigate} className={'nav-btn ' + (active(key) ? 'active' : '')} aria-current={active(key) ? 'page' : undefined}>
-                <Icon name={icon} />
-                {label}
-              </NavLink>
-            ))}
-          </div>
-        ))}
-        {boot?.user.isSystemAdmin ? (
-          <div className="nav-group">
-            <div className="nav-title">Quản trị</div>
-            <NavLink to="/admin/users" onClick={onNavigate} className={({ isActive }) => 'nav-btn ' + (isActive || location.pathname.startsWith('/admin') ? 'active' : '')}>
-              <Icon name="users" />
-              Quản trị hệ thống
-            </NavLink>
-          </div>
-        ) : null}
-      </div>
-      <div className="sidefoot">
-        <span className="local-dot" />
-        <div>
-          <b>{boot?.user.fullName}</b>
-          <small>Phiên bản {boot?.appVersion}</small>
-        </div>
-      </div>
-    </aside>
+    </div>
   );
 }
 
-function Breadcrumb() {
+function NavMenu({ onNavigate }: { onNavigate: () => void }) {
+  const menu = useVisibleMenu();
+  const boot = useStore((s) => s.boot);
+  const location = useLocation();
+  const items: MenuProps['items'] = [
+    ...menu.map(([group, entries]) => ({
+      type: 'group' as const,
+      key: 'g-' + group,
+      label: group,
+      children: entries.map(([key, label, icon]) => ({
+        key,
+        icon: <Icon name={icon} />,
+        label: (
+          <NavLink to={pathOf(key)} end={key === 'home'}>
+            {label}
+          </NavLink>
+        ),
+      })),
+    })),
+    ...(boot?.user.isSystemAdmin
+      ? [
+          {
+            type: 'group' as const,
+            key: 'g-admin',
+            label: 'Quản trị',
+            children: [{ key: 'admin', icon: <Icon name="users" />, label: <NavLink to="/admin/users">Quản trị hệ thống</NavLink> }],
+          },
+        ]
+      : []),
+  ];
+  return (
+    <nav className="ui-nav" aria-label="Điều hướng chính">
+      <Menu mode="inline" theme="dark" items={items} selectedKeys={[activeKey(location.pathname)]} onClick={onNavigate} />
+    </nav>
+  );
+}
+
+function usePageTitle() {
   const location = useLocation();
   const projects = useStore((s) => s.projects);
   const parts = location.pathname.split('/').filter(Boolean);
@@ -103,45 +133,40 @@ function Breadcrumb() {
   useEffect(() => {
     document.title = title + ' · ACT Group · Quản trị gói thầu';
   }, [title]);
-  return (
-    <span className="breadcrumb">
-      <span>ACT Group</span>
-      <span className="sep">/</span>
-      <strong>{title}</strong>
-    </span>
-  );
+  return title;
 }
 
-function UserMenu() {
+function UserMenu({ compact }: { compact: boolean }) {
   const boot = useStore((s) => s.boot);
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const name = boot?.user.fullName ?? '?';
   return (
-    <div className="ui-usermenu">
-      <button type="button" className="btn top-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu">
-        <span className="avatar">{(boot?.user.fullName ?? '?').split(' ').slice(-1)[0]![0]!.toUpperCase()}</span>
-        <span className="secondary-top">{boot?.user.fullName}</span>
-      </button>
-      {open ? (
-        <div className="ui-menu" role="menu" onMouseLeave={() => setOpen(false)}>
-          <button type="button" role="menuitem" onClick={() => (setOpen(false), navigate('/account'))}>
-            Tài khoản & đổi mật khẩu
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() =>
-              post('/auth/logout').finally(() => {
-                useStore.setState({ status: 'login', boot: null, bundles: {}, projects: [] });
-                navigate('/');
-              })
-            }
-          >
-            Đăng xuất
-          </button>
-        </div>
-      ) : null}
-    </div>
+    <Dropdown
+      trigger={['click']}
+      placement="bottomRight"
+      menu={{
+        items: [
+          { key: 'account', label: 'Tài khoản & đổi mật khẩu' },
+          { type: 'divider' },
+          { key: 'logout', label: 'Đăng xuất', danger: true },
+        ],
+        onClick: ({ key }) => {
+          if (key === 'account') navigate('/account');
+          else
+            void post('/auth/logout').finally(() => {
+              useStore.setState({ status: 'login', boot: null, bundles: {}, projects: [] });
+              navigate('/');
+            });
+        },
+      }}
+    >
+      <Button type="text" className="ui-user-btn" aria-label={'Tài khoản: ' + name}>
+        <Avatar size={28} style={{ background: '#e8efff', color: '#1d4fd1', fontWeight: 600 }}>
+          {name.split(' ').slice(-1)[0]![0]!.toUpperCase()}
+        </Avatar>
+        {compact ? null : <span>{name}</span>}
+      </Button>
+    </Dropdown>
   );
 }
 
@@ -151,6 +176,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   const menu = useVisibleMenu();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const input = useRef<InputRef>(null);
   const items = useMemo(() => {
     const pages = menu.flatMap(([, entries]) => entries.map(([key, label]) => ({ label, hint: 'Trang', to: pathOf(key) })));
     const ps = projects.map((p) => ({ label: shortRow(p), hint: [p.client, p.province].filter(Boolean).join(' · '), to: `/projects/${p.id}` }));
@@ -159,42 +185,48 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   }, [q, projects, menu]);
   const go = (to: string) => (navigate(to), onClose());
   return (
-    <div className="ui-palette" role="dialog" aria-label="Tìm nhanh" onClick={onClose}>
-      <div className="ui-palette-box" onClick={(e) => e.stopPropagation()}>
-        <input
-          autoFocus
-          placeholder="Tìm gói thầu hoặc trang… (Esc để đóng)"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onClose();
-            if (e.key === 'Enter' && items[0]) go(items[0].to);
-          }}
-        />
-        <div className="ui-palette-list">
-          {items.length ? (
-            items.map((i) => (
-              <button type="button" key={i.to} onClick={() => go(i.to)}>
-                <b>{i.label}</b>
-                <small>{i.hint}</small>
-              </button>
-            ))
-          ) : (
-            <Empty message="Không có kết quả." />
-          )}
-        </div>
+    <AntModal open title="Tìm nhanh" footer={null} onCancel={onClose} afterOpenChange={(o) => o && input.current?.focus()} width={620}>
+      <Input
+        ref={input}
+        autoFocus
+        size="large"
+        prefix={<SearchOutlined />}
+        placeholder="Tìm gói thầu hoặc trang… (Esc để đóng)"
+        aria-label="Tìm gói thầu hoặc trang"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && items[0]) go(items[0].to);
+        }}
+      />
+      <div className="ui-palette-list">
+        {items.length ? (
+          items.map((i) => (
+            <button type="button" className="ui-palette-item" key={i.to} onClick={() => go(i.to)}>
+              <b>{i.label}</b>
+              <small>{i.hint}</small>
+            </button>
+          ))
+        ) : (
+          <Empty message="Không có kết quả." />
+        )}
       </div>
-    </div>
+    </AntModal>
   );
 }
 
 function Shell() {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readSiderCollapsed);
   const [palette, setPalette] = useState(false);
   const updated = useStore((s) => s.updatedNotice);
   const checkVersions = useStore((s) => s.checkVersions);
+  const boot = useStore((s) => s.boot);
   const navigate = useNavigate();
   const location = useLocation();
+  const title = usePageTitle();
+  const screens = Grid.useBreakpoint();
+  const desktop = screens.lg !== false;
   useEffect(() => {
     useStore.setState({ navigate });
   }, [navigate]);
@@ -221,65 +253,108 @@ function Shell() {
       clearInterval(t);
     };
   }, [checkVersions]);
+  const refresh = () => refreshAll().then(() => (useStore.setState({ updatedNotice: false }), useStore.getState().toast('Đã làm mới dữ liệu.', 'success')));
+  useEffect(() => writeSiderCollapsed(collapsed), [collapsed]);
+  const toggleSider = () => setCollapsed((c) => !c);
+  const siderLabel = collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng';
   return (
-    <div className={'shell ' + (open ? 'open' : '')}>
-      <Sidebar onNavigate={() => setOpen(false)} />
-      <div className="workspace">
-        <header className="topbar">
-          <button type="button" className="icon-btn menu" aria-label="Mở điều hướng" onClick={() => setOpen(!open)}>
-            <Icon name="menu" />
-          </button>
-          <Breadcrumb />
-          <div className="topright">
-            <button type="button" className="btn top-btn" title="Tìm nhanh (Ctrl+K)" aria-label="Tìm nhanh" onClick={() => setPalette(true)}>
-              <Icon name="grid" />
-              <span className="secondary-top">Tìm nhanh</span>
-            </button>
-            <button
-              type="button"
-              className="btn top-btn"
-              title="Làm mới dữ liệu"
-              aria-label="Làm mới dữ liệu"
-              onClick={() => refreshAll().then(() => (useStore.setState({ updatedNotice: false }), useStore.getState().toast('Đã làm mới dữ liệu.')))}
-            >
-              <Icon name="history" />
-              <span className="secondary-top">Làm mới dữ liệu</span>
-            </button>
-            <UserMenu />
-            <img className="header-logo" src="/act-group-logo.jpg" alt="ACT Group" />
+    <Layout className="ui-shell" hasSider={desktop}>
+      {desktop ? (
+        <Layout.Sider id="ui-sider" className="ui-sider" theme="dark" width={248} collapsedWidth={80} collapsible collapsed={collapsed} trigger={null}>
+          <Brand />
+          <NavMenu onNavigate={() => undefined} />
+        </Layout.Sider>
+      ) : null}
+      <Layout>
+        <Layout.Header className="ui-header">
+          <div className="ui-header-left">
+            {desktop ? (
+              <Button
+                type="text"
+                className="ui-sider-toggle"
+                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                aria-label={siderLabel}
+                title={siderLabel}
+                aria-expanded={!collapsed}
+                aria-controls="ui-sider"
+                onClick={toggleSider}
+              />
+            ) : (
+              <>
+                <Button type="text" icon={<MenuOutlined />} aria-label="Mở điều hướng" aria-expanded={open} onClick={() => setOpen(true)} />
+                <img className="ui-header-logo" src="/act-group-logo.jpg" alt="ACT Group" />
+              </>
+            )}
+            {desktop ? <Breadcrumb items={[{ title: 'ACT Group' }, { title: <strong>{title}</strong> }]} /> : <span className="ui-header-title">{title}</span>}
           </div>
-        </header>
+          <div className="ui-header-right">
+            <Button icon={<SearchOutlined />} title="Tìm nhanh (Ctrl+K)" aria-label="Tìm nhanh" onClick={() => setPalette(true)}>
+              {desktop ? 'Tìm nhanh' : null}
+            </Button>
+            <Button icon={<ReloadOutlined />} title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu" onClick={refresh}>
+              {desktop ? 'Làm mới dữ liệu' : null}
+            </Button>
+            <UserMenu compact={!desktop} />
+          </div>
+        </Layout.Header>
         {updated ? (
-          <div className="local-notice ui-updated" role="status">
-            <span>
-              <strong>Dữ liệu vừa được cập nhật.</strong> Màn hình đã tải lại theo thay đổi mới nhất trên máy chủ.
-            </span>
-            <button type="button" className="btn" onClick={() => useStore.setState({ updatedNotice: false })}>
-              Đã hiểu
-            </button>
-          </div>
+          <Alert
+            className="ui-updated"
+            type="info"
+            showIcon
+            role="status"
+            title={
+              <span>
+                <strong>Dữ liệu vừa được cập nhật.</strong> Màn hình đã tải lại theo thay đổi mới nhất trên máy chủ.
+              </span>
+            }
+            action={
+              <Button size="small" onClick={() => useStore.setState({ updatedNotice: false })}>
+                Đã hiểu
+              </Button>
+            }
+          />
         ) : null}
-        <main id="main">
-          <Suspense fallback={<Empty message="Đang tải…" />}>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/projects" element={<Catalog />} />
-              <Route path="/projects/:id" element={<ProjectPage />} />
-              <Route path="/projects/:id/:tab" element={<ProjectPage />} />
-              <Route path="/m/:module" element={<ModuleRoute />} />
-              <Route path="/finance" element={<FinanceRoute />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
-              <Route path="/admin/:section" element={<Admin />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/login" element={<Navigate to="/" replace />} />
-              <Route path="*" element={<Empty message="Không tìm thấy trang." />} />
-            </Routes>
-          </Suspense>
-        </main>
-      </div>
+        <Layout.Content className="ui-content">
+          <div id="main" className="ui-main">
+            <Suspense fallback={<Loading />}>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/projects" element={<Catalog />} />
+                <Route path="/projects/:id" element={<ProjectPage />} />
+                <Route path="/projects/:id/:tab" element={<ProjectPage />} />
+                <Route path="/m/:module" element={<ModuleRoute />} />
+                <Route path="/finance" element={<FinanceRoute />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+                <Route path="/admin/:section" element={<Admin />} />
+                <Route path="/account" element={<Account />} />
+                <Route path="/login" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<Empty message="Không tìm thấy trang." />} />
+              </Routes>
+            </Suspense>
+          </div>
+        </Layout.Content>
+        <Layout.Footer className="ui-footer">
+          ACT Group · Quản trị gói thầu · {boot?.user.fullName} · Phiên bản {boot?.appVersion}
+        </Layout.Footer>
+      </Layout>
+      {desktop ? null : (
+        <Drawer
+          open={open}
+          placement="left"
+          size={280}
+          onClose={() => setOpen(false)}
+          title={<Brand />}
+          closable={{ 'aria-label': 'Đóng điều hướng' }}
+          rootClassName="ui-nav-drawer"
+          styles={{ body: { padding: 0, background: NAV_COLORS.bg }, header: { padding: 0, background: NAV_COLORS.bg } }}
+        >
+          <NavMenu onNavigate={() => setOpen(false)} />
+        </Drawer>
+      )}
       {palette ? <CommandPalette onClose={() => setPalette(false)} /> : null}
-    </div>
+    </Layout>
   );
 }
 
@@ -287,18 +362,16 @@ export default function App() {
   const status = useStore((s) => s.status);
   const load = useStore((s) => s.load);
   useEffect(() => {
-    load().catch(() => useStore.getState().toast('Không kết nối được máy chủ.'));
+    load().catch(() => useStore.getState().toast('Không kết nối được máy chủ.', 'error'));
     const onError = (e: ErrorEvent) => void post('/client-errors', { message: e.message, stack: e.error?.stack, url: location.href }).catch(() => undefined);
     window.addEventListener('error', onError);
     return () => window.removeEventListener('error', onError);
   }, [load]);
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      {status === 'loading' ? <Empty message="Đang tải…" /> : status === 'login' ? <Login /> : status === 'password' ? <ForceChangePassword /> : <Shell />}
+      {status === 'loading' ? <Loading /> : status === 'login' ? <Login /> : status === 'password' ? <ForceChangePassword /> : <Shell />}
       <DialogHost />
       <Toast />
     </BrowserRouter>
   );
 }
-
-export { Modal };

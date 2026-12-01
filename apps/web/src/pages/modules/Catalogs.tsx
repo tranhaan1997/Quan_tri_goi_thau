@@ -1,7 +1,9 @@
 /** Port `catalogModule` + `catalogImporter` (v8): 6 danh mục, nhập CSV/XLSX có xem trước giống hệt nhập thật (máy chủ dryRun). */
 import { useState } from 'react';
+import { Button, Upload } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
 import { catalogTypes, registers, type Row } from '@goithau/shared';
-import { Btn, Empty, FilterSelect, Modal, PageHead, Panel } from '../../ui';
+import { Btn, FilterSelect, Loading, Modal, Note, PageHead, Panel, Stack, Toolbar } from '../../ui';
 import { act, canNow, useStore } from '../../store';
 import { post } from '../../lib/api';
 import { readCatalogFile } from '../../lib/import-xlsx';
@@ -17,29 +19,29 @@ export function CatalogModule({ p }: { p: Row | null }) {
     const shown = catalogTypes.filter((t) => !view.type || view.type === t);
     return (
       <>
-        <div className="filters filterbar">
+        <Toolbar>
           <FilterSelect label="Danh mục" entries={[['', 'Tất cả danh mục'], ...catalogTypes.map((t) => [t, registers[t]!.label] as const)]} value={view.type} onChange={(type) => setView({ type })} />
-        </div>
-        <div className="stack">
+        </Toolbar>
+        <Stack>
           {shown.map((type) => (
             <Panel
               key={type}
               title={registers[type]!.label}
               action={
                 canNow(project.id, 'catalogs', 'edit') ? (
-                  <div className="actions">
+                  <>
                     <Btn icon="upload" onClick={() => useStore.getState().openDialog(<CatalogImport type={type} p={project} />)}>
                       Nhập CSV / Excel
                     </Btn>
                     <AddButton type={type} p={project} />
-                  </div>
+                  </>
                 ) : undefined
               }
             >
               <RegisterTable ds={ds} type={type} rows={ds.projectRows(project.id, type)} />
             </Panel>
           ))}
-        </div>
+        </Stack>
       </>
     );
   };
@@ -48,21 +50,23 @@ export function CatalogModule({ p }: { p: Row | null }) {
       <>
         <PageHead title="Danh mục & điều khoản chính" subtitle="Chọn gói thầu để quản lý danh mục, hạng mục và điều khoản." />
         <ModuleScope view={view} setView={setView} />
-        {view.scope ? loading ? <Empty message="Đang tải dữ liệu…" /> : body(ds.lookup(view.scope)!) : null}
+        {view.scope ? loading ? <Loading message="Đang tải dữ liệu…" /> : body(ds.lookup(view.scope)!) : null}
       </>
     );
-  return loading ? <Empty message="Đang tải dữ liệu…" /> : body(p);
+  return loading ? <Loading message="Đang tải dữ liệu…" /> : body(p);
 }
 
 function CatalogImport({ type, p }: { type: string; p: Row }) {
   const [rows, setRows] = useState<string[][] | null>(null);
   const [summary, setSummary] = useState('Chọn tệp để xem kết quả trước khi nhập.');
   const [added, setAdded] = useState(0);
+  const [fileName, setFileName] = useState('');
   const close = useStore((s) => s.closeDialog);
   const label = registers[type]!.label;
   const onFile = async (file: File | undefined) => {
     setRows(null);
     setAdded(0);
+    setFileName(file?.name ?? '');
     if (!file) return;
     setSummary('Đang đọc danh mục…');
     try {
@@ -85,22 +89,32 @@ function CatalogImport({ type, p }: { type: string; p: Row }) {
         close();
       }}
     >
-      <p className="dialog-text">Dùng CSV UTF-8 hoặc XLSX có dòng tiêu đề theo mẫu. Với Excel, hệ thống đọc trang tính đầu tiên. Các mã đã có được bỏ qua.</p>
-      <div className="actions storage-actions">
+      <p className="ui-dialog-text">Dùng CSV UTF-8 hoặc XLSX có dòng tiêu đề theo mẫu. Với Excel, hệ thống đọc trang tính đầu tiên. Các mã đã có được bỏ qua.</p>
+      <Toolbar className="ui-import-actions">
         <Btn icon="download" onClick={() => catalogTemplateCsvFile(type)}>
           Tải mẫu CSV
         </Btn>
         <Btn icon="download" onClick={() => catalogTemplateXlsx(type)}>
           Tải mẫu Excel
         </Btn>
+      </Toolbar>
+      <div className="ui-import-file">
+        <div className="ui-rowcard-label">Tệp danh mục</div>
+        <Upload
+          accept=".csv,.xlsx,text/csv"
+          showUploadList={false}
+          beforeUpload={(file) => {
+            void onFile(file);
+            return Upload.LIST_IGNORE;
+          }}
+        >
+          <Button icon={<UploadOutlined />} data-catalog-file="">
+            Chọn tệp
+          </Button>
+        </Upload>
+        {fileName ? <span className="ui-import-name">{fileName}</span> : null}
       </div>
-      <label className="field catalog-upload">
-        <span>Tệp danh mục</span>
-        <input type="file" accept=".csv,.xlsx,text/csv" data-catalog-file onChange={(e) => onFile(e.target.files?.[0])} />
-      </label>
-      <p className="notes" data-import-summary>
-        {summary}
-      </p>
+      <Note data-import-summary="">{summary}</Note>
     </Modal>
   );
 }

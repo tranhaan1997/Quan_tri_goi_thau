@@ -591,6 +591,8 @@ Hàm shared viết cho bản ghi kiểu v8; Prisma trả `Decimal` và `Date` n�
 ## 8. Frontend (React)
 
 ### 8.1 Chiến lược giao diện
+> **Cập nhật 01/12/2026 — quyết định T14 (`docs/TRIEN_KHAI.md`)**: khách hàng duyệt dùng giao diện Ant Design chuẩn, không giữ bố cục/màu v8; `styles/legacy.css` đã bỏ. §8.1–8.2 dưới đây là kế hoạch ban đầu, giữ để tham chiếu; các yêu cầu chức năng ở §8.3–8.8 vẫn áp dụng.
+
 - Như ACTES: Ant Design 6 qua `ui.tsx`, **giữ bố cục, nhãn, luồng và màu của v8**: sidebar xanh đậm 3 nhóm, topbar breadcrumb "ACT Group / <trang>" + logo, hero ở Tổng quan, thẻ KPI có ô biểu tượng, panel có tiêu đề + mô tả + hành động, thanh tab trang gói, pill trạng thái màu.
 - `style.css` v8 → `styles/legacy.css` bọc `@layer legacy`; antd ở `@layer antd`; lớp mới tiền tố `ui-` trong `app.css`/`pages.css`. Không thêm quy tắc mới vào `legacy.css`.
 - Logo `act-group-logo.jpg` dùng lại; biểu tượng SVG của v8 (`paths`) chuyển thành component `Icon`.
@@ -1063,7 +1065,7 @@ Mở rộng thành `docs/QUY_TAC_PHAT_TRIEN.md` ở GĐ0; `AGENTS.md` trỏ tớ
 9. `@Inject(Class)` cho mọi tham số constructor (tsx không phát metadata).
 10. Không sửa migration đã áp dụng; migration chạy được trên dữ liệu có sẵn; thay đổi phá vỡ dùng expand/contract.
 11. Không chạy test API/Playwright vào CSDL không phải máy cục bộ; không commit bí mật, chứng chỉ, dữ liệu thật.
-12. Giao diện qua `ui.tsx`; không dùng `window.alert/confirm/prompt`; không thêm quy tắc vào `legacy.css`; kiểm 1440/390px.
+12. Giao diện qua `ui.tsx`; không dùng `window.alert/confirm/prompt`; CSS bổ sung chỉ ở `styles/app.css` (T14 — `legacy.css` đã bỏ); kiểm 1440/390px.
 13. Tệp chỉ qua `StorageProvider`; xem trước chỉ loại an toàn với CSP sandbox; xuất Excel chặn công thức.
 14. Biến môi trường mới: cập nhật `.env.example`, compose prod, `VAN_HANH.md`, env Playwright.
 15. Cập nhật tài liệu cùng code; báo cáo trung thực phần chưa làm/chưa kiểm/bị bỏ qua.

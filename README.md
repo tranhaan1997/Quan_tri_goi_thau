@@ -22,7 +22,7 @@ Docker Compose + Nginx + Portainer GitOps.
 ├─ apps/api            NestJS: prisma/ (schema, migrations, sql/, seed.ts), src/common (phiên, quyền, nhật ký, luồng ghi,
 │                      bộ ánh xạ v8, digest, lưu tệp), src/modules (auth, admin, bootstrap, projects, registers, reports,
 │                      files, jobs), test/ (API, ma trận quyền, kiểm thử mô hình)
-├─ apps/web            React SPA (giao diện giữ bố cục/màu v8)
+├─ apps/web            React SPA + Ant Design 6 (giao diện antd chuẩn — T14)
 ├─ packages/shared     registry (schema-v8.json + overrides.ts + generated/), hàm nghiệp vụ port từ v8, can(), golden/
 ├─ tools/schema-extract  chạy v8 trong vm → registry/schema-v8.json
 ├─ tools/codegen         registry → Prisma model, CHECK/trigger SQL, zod, kiểu TS, mapper, danh sách tuỳ chọn

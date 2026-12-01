@@ -74,7 +74,9 @@
 - Không commit bí mật, chứng chỉ, dữ liệu thật, `infra/.env`, `apps/api/storage/`.
 
 ## 11. Giao diện
-- Ant Design 6 qua `apps/web/src/ui.tsx`; gọi API qua `lib/api.ts` + `act()` của store; giữ bố cục, nhãn, màu v8 (`styles/legacy.css` bọc `@layer legacy` — **không thêm quy tắc mới** vào tệp này, dùng `app.css`/`pages.css` với tiền tố `ui-`).
+- Ant Design 6, phong cách antd chuẩn (quyết định T14 trong `docs/TRIEN_KHAI.md`): trang dựng bằng thành phần của `apps/web/src/ui.tsx` (`PageHead`, `Panel`, `Kpi`, `DataTable`, `Modal`, `FormGrid`/`FormField`, `FilterSelect`…); theme ở `src/theme.ts`; chỉ import thẳng `antd` khi `ui.tsx` chưa có thành phần phù hợp. CSS bổ sung chỉ ở `styles/app.css`, lớp có tiền tố `ui-`. Gọi API qua `lib/api.ts` + `act()` của store.
+- **Không dùng API antd lỗi thời** (vd. `Alert message` → `title`, `Modal destroyOnClose` → `destroyOnHidden`, `Card bordered` → `variant`, `Select filterOption` → `showSearch.filterOption`, `List` đã bỏ): antd in cảnh báo bằng `console.error` → Playwright đỏ. Thông báo ngắn qua `store.toast(text, kind)` (message của `App.useApp`, không dùng hàm tĩnh `message.*`).
+- Nhãn cột, văn bản ô, nhãn trường và thông điệp giữ nguyên văn v8: `apps/web/src/parity.test.tsx` so từng ô `RegisterTable` với `registerTable` của v8.
 - **Cấm** `window.alert/confirm/prompt` (dùng `ConfirmDialog`/`promptForm`). React tự thoát ký tự; sơ đồ không dùng `dangerouslySetInnerHTML`.
 - Kiểm 1440 và 390px trước khi bàn giao.
 

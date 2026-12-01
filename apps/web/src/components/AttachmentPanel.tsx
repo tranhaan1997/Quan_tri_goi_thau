@@ -1,6 +1,9 @@
 /** Tệp đính kèm của bản ghi đã lưu (PLAN §7.9): tải lên, xem trước an toàn, tải về, xóa — theo quyền phân hệ. */
 import { useEffect, useState } from 'react';
+import { Alert, Button, Flex, Space, Upload } from 'antd';
+import { DeleteOutlined, DownloadOutlined, EyeOutlined, UploadOutlined } from '@ant-design/icons';
 import { ApiError, api, del, get, getBlob, saveBlob } from '../lib/api';
+import { DataTable, Loading, SubSection, type Column } from '../ui';
 import { useStore } from '../store';
 
 interface FileView {
@@ -46,92 +49,103 @@ export function AttachmentPanel({ projectId, recordType, recordId, canEdit, canD
       fd.append('file', file);
       await api('POST', '/files', fd);
       await reload();
-      useStore.getState().toast('Đã tải tệp lên.');
+      useStore.getState().toast('Đã tải tệp lên.', 'success');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Không tải được tệp lên.');
     } finally {
       setBusy(false);
     }
   };
+  const columns: Column<FileView>[] = [
+    {
+      key: 'name',
+      title: 'Tệp',
+      primary: true,
+      className: () => 'ui-name',
+      render: (f) => (
+        <>
+          {f.fileName}
+          <small className="ui-sub">
+            {size(f.sizeBytes)} · {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(f.uploadedAt))}
+            {f.uploaderName ? ' · ' + f.uploaderName : ''}
+          </small>
+        </>
+      ),
+    },
+    {
+      key: 'actions',
+      title: '',
+      className: () => 'ui-row-actions',
+      render: (f) => (
+        <Space size={4} wrap>
+          {f.previewable ? (
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={async () => {
+                const blob = await getBlob(`/files/${f.id}/preview`);
+                setPreview({ url: URL.createObjectURL(blob), type: blob.type, name: f.fileName });
+              }}
+            >
+              Xem
+            </Button>
+          ) : null}
+          <Button size="small" icon={<DownloadOutlined />} onClick={async () => saveBlob(await getBlob(`/files/${f.id}/download`), f.fileName)}>
+            Tải về
+          </Button>
+          {canDelete ? (
+            <Button
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={async () => {
+                try {
+                  await del(`/files/${f.id}`);
+                  await reload();
+                  useStore.getState().toast('Đã xóa tệp.', 'success');
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Xóa
+            </Button>
+          ) : null}
+        </Space>
+      ),
+    },
+  ];
   return (
-    <section className="related-editor ui-attachments">
-      <div className="panel-head">
-        <h3>Tệp đính kèm</h3>
-        {canEdit ? (
-          <label className="btn">
-            {busy ? 'Đang tải…' : 'Tải tệp lên'}
-            <input type="file" hidden disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0]).finally(() => (e.target.value = ''))} />
-          </label>
-        ) : null}
-      </div>
-      {error ? <p className="form-error">{error}</p> : null}
-      {files === null ? (
-        <div className="empty">Đang tải…</div>
-      ) : !files.length ? (
-        <div className="empty">Chưa có tệp đính kèm.</div>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <tbody>
-              {files.map((f) => (
-                <tr key={f.id}>
-                  <td className="name-cell">
-                    {f.fileName}
-                    <small>
-                      {size(f.sizeBytes)} · {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(f.uploadedAt))}
-                      {f.uploaderName ? ' · ' + f.uploaderName : ''}
-                    </small>
-                  </td>
-                  <td className="nowrap">
-                    <div className="actions">
-                      {f.previewable ? (
-                        <button
-                          type="button"
-                          className="btn"
-                          onClick={async () => {
-                            const blob = await getBlob(`/files/${f.id}/preview`);
-                            setPreview({ url: URL.createObjectURL(blob), type: blob.type, name: f.fileName });
-                          }}
-                        >
-                          Xem
-                        </button>
-                      ) : null}
-                      <button type="button" className="btn" onClick={async () => saveBlob(await getBlob(`/files/${f.id}/download`), f.fileName)}>
-                        Tải về
-                      </button>
-                      {canDelete ? (
-                        <button
-                          type="button"
-                          className="btn danger"
-                          onClick={async () => {
-                            try {
-                              await del(`/files/${f.id}`);
-                              await reload();
-                              useStore.getState().toast('Đã xóa tệp.');
-                            } catch (e) {
-                              setError((e as Error).message);
-                            }
-                          }}
-                        >
-                          Xóa
-                        </button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <SubSection
+      className="ui-attachments"
+      title="Tệp đính kèm"
+      action={
+        canEdit ? (
+          <Upload
+            showUploadList={false}
+            disabled={busy}
+            beforeUpload={(file) => {
+              void upload(file);
+              return Upload.LIST_IGNORE;
+            }}
+          >
+            <Button size="small" icon={<UploadOutlined />} loading={busy}>
+              {busy ? 'Đang tải…' : 'Tải tệp lên'}
+            </Button>
+          </Upload>
+        ) : null
+      }
+    >
+      {error ? <Alert className="ui-form-error" type="error" showIcon title={error} /> : null}
+      {files === null ? <Loading /> : <DataTable columns={columns} rows={files} rowKey={(f) => f.id} size="small" showHeader={false} emptyText="Chưa có tệp đính kèm." />}
       {preview ? (
         <div className="ui-preview">
-          <div className="panel-head">
-            <h3>{preview.name}</h3>
-            <button type="button" className="btn" onClick={() => (URL.revokeObjectURL(preview.url), setPreview(null))}>
+          <Flex justify="space-between" align="center" gap={8} wrap>
+            <strong>{preview.name}</strong>
+            <Button size="small" onClick={() => (URL.revokeObjectURL(preview.url), setPreview(null))}>
               Đóng xem trước
-            </button>
-          </div>
+            </Button>
+          </Flex>
           {preview.type.startsWith('image/') ? (
             <img src={preview.url} alt={preview.name} />
           ) : (
@@ -139,6 +153,6 @@ export function AttachmentPanel({ projectId, recordType, recordId, canEdit, canD
           )}
         </div>
       ) : null}
-    </section>
+    </SubSection>
   );
 }

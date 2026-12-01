@@ -1,8 +1,9 @@
 /**
  * Port `registerTable`, `valueCell`, `extendedCell`, `columnLabels`, `featureLabels`, nhãn ghi đè theo loại (v8 app.js,
- * workflow.js, raci.js, diagrams.js) + nút "Xuất Excel" (PLAN §7.10) + số tệp đính kèm.
+ * workflow.js, raci.js, diagrams.js) + nút "Xuất Excel" (PLAN §7.10) + số tệp đính kèm. Hiển thị bằng Table của antd
+ * (thẻ trên điện thoại); văn bản từng ô giữ nguyên như v8 (test so khớp `parity.test.tsx`).
  */
-import { cloneElement, isValidElement, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   columnLabels,
   dateText,
@@ -29,7 +30,7 @@ import {
   type Dataset,
   type Row,
 } from '@goithau/shared';
-import { IconBtn, Pill, Table, TextBtn, Track } from '../ui';
+import { DataTable, IconBtn, Pill, TableTools, TextBtn, Track, type Column } from '../ui';
 import { canNow, useStore } from '../store';
 import { openRecord } from './RecordDialog';
 import { ExportButton } from './ExportButton';
@@ -51,10 +52,15 @@ export function columnLabelsFor(type: string): Record<string, string> {
   return labels;
 }
 
-const Td = (props: { children?: ReactNode; className?: string; 'data-label'?: string }) => <td {...props} />;
+/** Một ô bảng: nội dung + lớp của ô (`ui-late` quá hạn, `ui-num`, …). Văn bản trong ô giữ nguyên như v8. */
+export interface Cell {
+  node: ReactNode;
+  cls?: string;
+}
+const cell = (node: ReactNode, cls?: string): Cell => ({ node, cls });
 const LinkCell = ({ url }: { url: unknown }) =>
   validLink(url) ? (
-    <a href={String(url)} target="_blank" rel="noopener noreferrer">
+    <a className="ui-link" href={String(url)} target="_blank" rel="noopener noreferrer">
       Mở hồ sơ
     </a>
   ) : (
@@ -62,119 +68,111 @@ const LinkCell = ({ url }: { url: unknown }) =>
   );
 
 /** v8 `extendedCell` — null nếu không áp dụng. */
-function extendedCell(ds: Dataset, row: Row, key: string): ReactNode | null {
+function extendedCell(ds: Dataset, row: Row, key: string): Cell | null {
   const open = (r: Row) => openRecord(r);
   if (['raci', 'raciFlow', 'raciResult', 'diagramNode', 'diagramEdge'].includes(row.type) && registers[row.type]!.fields.some((f) => f.key === key && f.source)) {
     const target = ds.lookup(row[key]);
-    return <Td>{target ? <TextBtn onClick={() => open(target)}>{shortRow(target)}</TextBtn> : 'Chưa xác minh'}</Td>;
+    return cell(target ? <TextBtn onClick={() => open(target)}>{shortRow(target)}</TextBtn> : 'Chưa xác minh');
   }
   if (virtualKeys.includes(key) && key !== 'date') {
     const value = key === 'latestReport' ? phaseStats(ds, row).latest : row[key];
-    return <Td className="nowrap">{dateText(value)}</Td>;
+    return cell(dateText(value), 'ui-nowrap');
   }
   if (['parentId', 'workId', 'team', 'supervisor', 'work'].includes(key)) {
     const target = ds.lookup(row[({ team: 'teamId', supervisor: 'supervisorId', work: 'workId' } as Record<string, string>)[key] || key]);
-    return <Td>{target ? <TextBtn onClick={() => open(target)}>{shortRow(target)}</TextBtn> : key === 'work' ? row.work || '—' : key === 'team' ? row.owner || '—' : '—'}</Td>;
+    return cell(target ? <TextBtn onClick={() => open(target)}>{shortRow(target)}</TextBtn> : key === 'work' ? row.work || '—' : key === 'team' ? row.owner || '—' : '—');
   }
-  if (key === 'owner' && row.ownerId) return <Td>{shortRow(ds.lookup(row.ownerId))}</Td>;
+  if (key === 'owner' && row.ownerId) return cell(shortRow(ds.lookup(row.ownerId)));
   if (row.type === 'resources' && ['ready', 'gap', 'status'].includes(key)) {
     const value = resourceData(ds, row)[key as 'ready' | 'gap' | 'status'];
-    return (
-      <Td>
-        {key === 'status' ? (
-          <Pill value={value} color={value === resourceStates[2] ? 'green' : value === resourceStates[1] ? 'amber' : 'gray'} />
-        ) : (
-          vnd(value as number) + ' ' + (row.unit || '')
-        )}
-      </Td>
+    return cell(
+      key === 'status' ? (
+        <Pill value={value} color={value === resourceStates[2] ? 'green' : value === resourceStates[1] ? 'amber' : 'gray'} />
+      ) : (
+        vnd(value as number) + ' ' + (row.unit || '')
+      ),
     );
   }
   if (key === 'weightShare') {
     const value = weightShare(ds, row);
-    return <Td className="num">{value === null ? '—' : vnd(Math.round(value * 100) / 100) + '%'}</Td>;
+    return cell(value === null ? '—' : vnd(Math.round(value * 100) / 100) + '%', 'ui-num');
   }
-  if (['design', 'assigned', 'quantity', 'productivity'].includes(key)) return <Td className="num">{vnd(num(row[key]))}</Td>;
+  if (['design', 'assigned', 'quantity', 'productivity'].includes(key)) return cell(vnd(num(row[key])), 'ui-num');
   if (row.type === 'tasks' && ['plan', 'actual', 'status', 'due'].includes(key)) {
     const s = taskStats(ds, row);
-    if (key === 'due') return <Td>{dateText(s.due)}</Td>;
-    if (key === 'status')
-      return (
-        <Td>
-          <Pill value={taskLabel(s)} />
-        </Td>
-      );
+    if (key === 'due') return cell(dateText(s.due));
+    if (key === 'status') return cell(<Pill value={taskLabel(s)} />);
     const pct = Math.min(100, Math.round(s[key as 'plan' | 'actual']));
-    return (
-      <Td className="progress-cell">
+    return cell(
+      <>
         {pct}%{key === 'actual' ? <Track percent={pct} label={'Tiến độ ' + row.title} /> : null}
-      </Td>
+      </>,
+      'ui-progress',
     );
   }
   if (['phases', 'reports'].includes(row.type) && ['actual', 'cumulative'].includes(key)) {
     const phase = row.type === 'phases' ? row : ds.lookup(row.parentId);
-    if (!phase) return <Td>—</Td>;
+    if (!phase) return cell('—');
     const total = row.type === 'phases' ? phaseStats(ds, row).cumulative : sum(latestReports(ds, phase).filter((r) => r.date <= row.date), 'quantity');
-    return <Td className="num">{key === 'actual' ? vnd(phase.quantity > 0 ? Math.round((10000 * total) / phase.quantity) / 100 : 0) + '%' : vnd(total)}</Td>;
+    return cell(key === 'actual' ? vnd(phase.quantity > 0 ? Math.round((10000 * total) / phase.quantity) / 100 : 0) + '%' : vnd(total), 'ui-num');
   }
   return null;
 }
 
 /** v8 `valueCell`. `crossProject` = trang không thuộc một gói (hiện mã gói dưới tên). */
-export function valueCell(ds: Dataset, row: Row, key: string, crossProject: boolean): ReactNode {
+export function valueCell(ds: Dataset, row: Row, key: string, crossProject: boolean): Cell {
   const extended = extendedCell(ds, row, key);
   if (extended !== null) return extended;
   const value = row[key];
-  const signed = (n: number, unit = '') => <span className={'signed ' + (n < 0 ? 'down' : n > 0 ? 'up' : '')}>{(n > 0 ? '+' : '') + vnd(n) + unit}</span>;
+  const signed = (n: number, unit = '') => <span className={n < 0 ? 'ui-signed-down' : n > 0 ? 'ui-signed-up' : ''}>{(n > 0 ? '+' : '') + vnd(n) + unit}</span>;
   switch (key) {
     case 'title': {
       const p = ds.lookup(row.project);
       const detail = [crossProject && p ? p.code : '', row.code || row.ref].filter(Boolean).join(' · ');
-      return (
-        <td className="name-cell">
+      return cell(
+        <>
           <TextBtn onClick={() => openRecord(row)}>{row.title}</TextBtn>
-          {detail ? <small>{detail}</small> : null}
-        </td>
+          {detail ? <small className="ui-sub">{detail}</small> : null}
+        </>,
+        'ui-name',
       );
     }
     case 'start':
     case 'due':
     case 'date':
-      return <td className={'nowrap ' + (key === 'due' && overdue(ds, row) ? 'late' : '')}>{dateText(value)}</td>;
+      return cell(dateText(value), 'ui-nowrap' + (key === 'due' && overdue(ds, row) ? ' ui-late' : ''));
     case 'status':
     case 'priority':
     case 'result':
-      return <td>{value ? <Pill value={value} /> : '—'}</td>;
+      return cell(value ? <Pill value={value} /> : '—');
     case 'link':
-      return (
-        <td className="nowrap">
-          <LinkCell url={value} />
-        </td>
-      );
+      return cell(<LinkCell url={value} />, 'ui-nowrap');
     case 'needed':
     case 'ready':
-      return <td className="num">{vnd(num(value)) + ' ' + (row.unit ?? '')}</td>;
+      return cell(vnd(num(value)) + ' ' + (row.unit ?? ''), 'ui-num');
     case 'gap':
-      return <td className="num">{gap(ds, row) > 0 ? <Pill value={vnd(gap(ds, row)) + ' ' + (row.unit || '')} color="amber" /> : '0'}</td>;
+      return cell(gap(ds, row) > 0 ? <Pill value={vnd(gap(ds, row)) + ' ' + (row.unit || '')} color="amber" /> : '0', 'ui-num');
     case 'plan':
-      return <td className="num">{num(value)}%</td>;
+      return cell(num(value) + '%', 'ui-num');
     case 'actual':
-      return (
-        <td className="progress-cell">
+      return cell(
+        <>
           {num(value)}%<Track percent={num(value)} label={'Tiến độ ' + row.title} />
-        </td>
+        </>,
+        'ui-progress',
       );
     case 'variance':
-      return <td className="num">{signed(num(row.actual) - num(row.plan), ' đpt')}</td>;
+      return cell(signed(num(row.actual) - num(row.plan), ' đpt'), 'ui-num');
     case 'amount':
     case 'paid':
     case 'committed':
-      return <td className="num">{vnd(num(value))}</td>;
+      return cell(vnd(num(value)), 'ui-num');
     case 'gross':
-      return <td className="num">{vnd(gross(row))}</td>;
+      return cell(vnd(gross(row)), 'ui-num');
     case 'balance':
-      return <td className={'num ' + (overdue(ds, row) ? 'late' : '')}>{row.status === 'Đã xuất' ? vnd(balance(row)) : '—'}</td>;
+      return cell(row.status === 'Đã xuất' ? vnd(balance(row)) : '—', 'ui-num' + (overdue(ds, row) ? ' ui-late' : ''));
     default:
-      return <td>{value || '—'}</td>;
+      return cell(value || '—');
   }
 }
 
@@ -203,48 +201,57 @@ export function exportValue(ds: Dataset, row: Row, key: string): unknown {
   return row[key] ?? '';
 }
 
-export function RegisterTable({ ds, type, rows, crossProject = false, exportName }: { ds: Dataset; type: string; rows: Row[]; crossProject?: boolean; exportName?: string }) {
+export function RegisterTable({ ds, type, rows, crossProject = false, exportName, size }: { ds: Dataset; type: string; rows: Row[]; crossProject?: boolean; exportName?: string; size?: 'small' }) {
   const config = registers[type]!;
   const labels = columnLabelsFor(type);
   const fileCounts = useStore((s) => s.fileCounts);
+  // tính ô một lần cho mỗi dòng (bảng và thẻ điện thoại dùng chung)
+  const cells = useMemo(
+    () => new Map(rows.map((row) => [row.id, Object.fromEntries(config.columns.map((k) => [k, valueCell(ds, row, k, crossProject)])) as Record<string, Cell>])),
+    [ds, rows, config, crossProject],
+  );
+  const columns: Column<Row>[] = [
+    ...config.columns.map((key) => ({
+      key,
+      title: labels[key],
+      primary: key === 'title',
+      render: (row: Row) => cells.get(row.id)?.[key]?.node,
+      className: (row: Row) => cells.get(row.id)?.[key]?.cls,
+    })),
+    {
+      key: '__actions',
+      title: '',
+      actions: true,
+      className: () => 'ui-row-actions',
+      render: (row: Row) => {
+        const canEdit = canNow(row.project, registerModuleOf(row.type), 'edit');
+        return (
+          <>
+            {fileCounts[row.id] ? (
+              <span className="ui-file-count" title={fileCounts[row.id] + ' tệp đính kèm'}>
+                📎{fileCounts[row.id]}
+              </span>
+            ) : null}
+            <IconBtn icon={canEdit ? 'edit' : 'info'} label={canEdit ? 'Sửa bản ghi' : 'Chi tiết'} onClick={() => openRecord(row)} />
+          </>
+        );
+      },
+    },
+  ];
   return (
     <>
       {rows.length ? (
-        <div className="ui-table-tools">
+        <TableTools>
           <ExportButton
             name={exportName ?? config.label}
             columns={config.columns.map((k) => ({ header: labels[k] ?? k, key: k, type: fieldsOf(type).find((f) => f.key === k)?.type ?? (['plan', 'actual', 'weightShare', 'cumulative', 'gap', 'gross', 'balance', 'variance'].includes(k) ? 'quantity' : 'text') }))}
             rows={rows.map((r) => Object.fromEntries(config.columns.map((k) => [k, exportValue(ds, r, k)])))}
           />
-        </div>
+        </TableTools>
       ) : null}
-      <Table heads={[...config.columns.map((k) => labels[k]), '']} count={rows.length} className="ui-cards">
-        {rows.map((row) => (
-          <tr key={row.id}>
-            {config.columns.map((key) => (
-              <FragmentCell key={key} label={labels[key]!}>
-                {valueCell(ds, row, key, crossProject)}
-              </FragmentCell>
-            ))}
-            <td className="ui-row-actions">
-              {fileCounts[row.id] ? (
-                <span className="ui-file-count" title={fileCounts[row.id] + ' tệp đính kèm'}>
-                  📎{fileCounts[row.id]}
-                </span>
-              ) : null}
-              <IconBtn icon={canNow(row.project, registerModuleOf(row.type), 'edit') ? 'edit' : 'info'} label={canNow(row.project, registerModuleOf(row.type), 'edit') ? 'Sửa bản ghi' : 'Chi tiết'} onClick={() => openRecord(row)} />
-            </td>
-          </tr>
-        ))}
-      </Table>
+      <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} cards size={size} />
     </>
   );
-}
-
-/** Gắn nhãn cột cho ô (dùng khi bảng chuyển thành thẻ ở màn hình hẹp). */
-function FragmentCell({ children, label }: { children: ReactNode; label: string }) {
-  if (isValidElement(children)) return cloneElement(children as React.ReactElement<{ 'data-label'?: string }>, { 'data-label': label });
-  return <>{children}</>;
 }
 
 import { REGISTER_MODULE, type ModuleKey } from '@goithau/shared';

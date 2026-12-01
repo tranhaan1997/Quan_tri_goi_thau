@@ -27,6 +27,8 @@ export interface Bundle {
   lookups: Row[];
 }
 
+export type ToastKind = 'success' | 'info' | 'warning' | 'error';
+
 interface State {
   status: 'loading' | 'login' | 'password' | 'ready';
   boot: Omit<BootstrapResponse, 'projects' | 'digests' | 'dataVersions'> | null;
@@ -39,6 +41,8 @@ interface State {
   dialog: { key: number; node: ReactNode } | null;
   toastText: string;
   toastKey: number;
+  /** Loại thông báo (message của antd). */
+  toastKind: ToastKind;
   /** Số tệp đính kèm theo bản ghi (cột biểu tượng trong bảng). */
   fileCounts: Record<string, number>;
   /** Điều hướng (react-router) đăng ký bởi App — dùng ngoài component. */
@@ -49,7 +53,7 @@ interface State {
   applyPatch: (patch?: RecordPatch) => void;
   openDialog: (node: ReactNode) => void;
   closeDialog: () => void;
-  toast: (text: string) => void;
+  toast: (text: string, kind?: ToastKind) => void;
   checkVersions: () => Promise<void>;
   setStatus: (s: State['status']) => void;
 }
@@ -71,6 +75,7 @@ export const useStore = create<State>((set, getState) => ({
   dialog: null,
   toastText: '',
   toastKey: 0,
+  toastKind: 'info',
   fileCounts: {},
 
   loadFileCounts: async (projectId) => {
@@ -147,7 +152,7 @@ export const useStore = create<State>((set, getState) => ({
 
   openDialog: (node) => set((s) => ({ dialog: { key: (s.dialog?.key ?? 0) + 1, node } })),
   closeDialog: () => set({ dialog: null }),
-  toast: (text) => set((s) => ({ toastText: text, toastKey: s.toastKey + 1 })),
+  toast: (text, kind = 'info') => set((s) => ({ toastText: text, toastKey: s.toastKey + 1, toastKind: kind })),
 
   /** `/versions` khi quay lại cửa sổ và mỗi 60 giây: gói đổi → tải lại bundle, hiện dải thông báo; quyền đổi → bootstrap. */
   checkVersions: async () => {
@@ -219,7 +224,7 @@ export function useDataset(projectIds?: string[]): Dataset {
 export async function act<T extends { recordPatch?: RecordPatch; message?: string }>(fn: () => Promise<T>, okMessage = 'Đã lưu dữ liệu.'): Promise<T> {
   const r = await fn();
   useStore.getState().applyPatch(r.recordPatch);
-  useStore.getState().toast(r.message ?? okMessage);
+  useStore.getState().toast(r.message ?? okMessage, 'success');
   return r;
 }
 
@@ -228,7 +233,7 @@ export async function run<T extends { recordPatch?: RecordPatch; message?: strin
   try {
     return await act(fn, okMessage);
   } catch (e) {
-    useStore.getState().toast((e as Error).message);
+    useStore.getState().toast((e as Error).message, 'error');
     if (e instanceof ApiError && e.status === 409) void refreshAll();
     return null;
   }

@@ -1,11 +1,11 @@
 # Hướng dẫn sử dụng — ACT Group · Quản trị gói thầu
 
-> Dành cho người dùng nghiệp vụ. Giao diện giữ bố cục, nhãn và màu của bản cũ (v8): thanh điều hướng xanh đậm bên trái 3 nhóm
-> **Điều hành · Nghiệp vụ · Hệ thống**, thanh trên cùng "ACT Group / <trang>". Khác bản cũ: dữ liệu lưu trên máy chủ dùng chung,
+> Dành cho người dùng nghiệp vụ. Giao diện Ant Design: thanh điều hướng bên trái 3 nhóm **Điều hành · Nghiệp vụ · Hệ thống**
+> (+ **Quản trị** cho quản trị hệ thống), thanh trên cùng "ACT Group / <trang>". Nhãn, luồng thao tác và chức năng giữ như bản cũ (v8). Khác bản cũ: dữ liệu lưu trên máy chủ dùng chung,
 > cần đăng nhập, mỗi người chỉ thấy gói và phân hệ được phân quyền (xem `HUONG_DAN_PHAN_QUYEN.md`).
 
 ## 1. Đăng nhập và tài khoản
-- Mở địa chỉ hệ thống → trang **Đăng nhập** (`/login`): nhập email và mật khẩu.
+- Mở địa chỉ hệ thống → trang **Đăng nhập** (`/login`): nhập email hoặc tên đăng nhập (vd. `admin`) và mật khẩu.
 - Lần đầu (hoặc sau khi quản trị đặt lại mật khẩu) phải **đổi mật khẩu tạm**: mật khẩu mới tối thiểu 8 ký tự.
 - Sai mật khẩu 5 lần trong 15 phút → tài khoản tạm khóa 15 phút ("Đăng nhập sai quá nhiều lần…").
 - Phiên tự hết hạn sau 30 ngày không sử dụng.
@@ -17,10 +17,13 @@
 - Thông báo **"Dữ liệu vừa được người khác cập nhật. Mở lại biểu mẫu để thao tác trên dữ liệu mới."**: có người đã lưu cùng bản ghi trước bạn. Bấm tải lại, mở lại biểu mẫu, nhập lại phần thay đổi của bạn rồi lưu.
 - Bộ lọc mỗi trang: ô tìm **không phân biệt dấu** (gõ "cap quang" vẫn tìm thấy "Cáp quang"), lọc trạng thái (có "Quá hạn"; nguồn lực có "Thiếu nguồn lực"), lọc nhóm. Bộ lọc được giữ khi chuyển trang.
 - Bảng sắp **quá hạn trước**, rồi theo hạn tăng dần (trống xếp cuối); ngày quá hạn tô đỏ. Bấm tên bản ghi để xem/sửa.
-- Số hiển thị kiểu Việt Nam (1.000.000); ô nhập số chấp nhận "1.000.000" hoặc "1000000"; tiền là số nguyên; ngày dạng dd/mm/yyyy.
+- Số hiển thị kiểu Việt Nam (1.000.000); ô nhập số chấp nhận "1.000.000" hoặc "1000000"; tiền là số nguyên; ngày dạng dd/mm/yyyy (chọn trên lịch hoặc gõ trực tiếp).
+- Ô chọn: bấm để mở danh sách hoặc gõ vài chữ để lọc (không cần gõ dấu). Trường có dấu **\*** đỏ là bắt buộc; thiếu thì hệ thống báo ngay dưới ô khi bấm lưu.
+- Bảng trên 100 dòng chia trang (chọn số dòng mỗi trang ở cuối bảng); "Xuất Excel" luôn xuất toàn bộ dòng theo bộ lọc.
 - Mọi bảng có nút **Xuất Excel** (theo bộ lọc hiện tại; số là số, ngày là ngày).
-- Trên điện thoại: bấm ☰ để mở điều hướng; bảng chuyển thành thẻ; hộp thoại toàn màn hình.
-- Chân trang hiện số phiên bản.
+- Trên máy tính: bấm nút ☰ ở đầu thanh trên cùng để **thu gọn** thanh điều hướng còn biểu tượng (rộng chỗ cho bảng) hoặc **mở rộng** lại; khi thu gọn, di chuột vào biểu tượng để xem tên trang. Trình duyệt nhớ lựa chọn cho lần mở sau.
+- Trên điện thoại/máy tính bảng: bấm ☰ để mở điều hướng; bảng chuyển thành thẻ; hộp thoại toàn màn hình.
+- Chân trang hiện tên người đăng nhập và số phiên bản.
 
 ## 3. Tổng quan (`/`)
 - Khung "ĐIỀU HÀNH DỰ ÁN XÂY LẮP / Tổng quan gói thầu" và nút **Thêm gói thầu** (nếu được tạo gói).

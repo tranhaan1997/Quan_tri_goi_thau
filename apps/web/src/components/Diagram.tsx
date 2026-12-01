@@ -5,7 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clampCoord, diagramColors, diagramInfo, diagramKinds, diagramSize, diagramTitle, edgeGeometry, fitDiagramScale, type Dataset, type Row } from '@goithau/shared';
-import { Btn, Empty, Panel } from '../ui';
+import { Btn, Empty, Note, Panel, Toolbar } from '../ui';
 import { canNow, run, useStore } from '../store';
 import { patch, post, saveBlob } from '../lib/api';
 import { openRecord } from './RecordDialog';
@@ -60,11 +60,10 @@ export function DiagramPanel({ p, kind, ds }: { p: Row; kind: string; ds: Datase
   const fileBase = 'ACT-so-do-' + (kind === diagramKinds[0] ? 'quan-he' : 'to-chuc');
   return (
     <Panel title={diagramTitle(kind)} subtitle={p.title}>
-      <div className="panel-body">
-        <p className="notes">
-          Nhấn tên khối hoặc nhãn đường nối để sửa. Kéo ô vuông ở góc dưới phải để di chuyển; trên điện thoại có thể nhập X/Y trong biểu mẫu. Mẫu theo ảnh là bản tham khảo, không tự xác nhận vai trò pháp lý.
-        </p>
-        <div className="actions diagram-tools">
+      <Note>
+        Nhấn tên khối hoặc nhãn đường nối để sửa. Kéo ô vuông ở góc dưới phải để di chuyển; trên điện thoại có thể nhập X/Y trong biểu mẫu. Mẫu theo ảnh là bản tham khảo, không tự xác nhận vai trò pháp lý.
+      </Note>
+      <Toolbar className="ui-diagram-tools">
           {canEdit ? (
             <>
               <Btn icon="plus" onClick={() => create('template')}>
@@ -79,7 +78,7 @@ export function DiagramPanel({ p, kind, ds }: { p: Row; kind: string; ds: Datase
           <Btn onClick={() => setZoomTo(Math.max(0.03, Math.min(3, scale * 1.25)))}>+ Phóng to</Btn>
           <Btn onClick={() => setZoomTo('fit')}>Vừa màn hình</Btn>
           <Btn onClick={() => setZoomTo(1)}>100%</Btn>
-          <span className="diagram-zoom-level" role="status" aria-live="polite">
+          <span className="ui-diagram-zoom" role="status" aria-live="polite">
             {Math.round(scale * 100) + '%' + (zoom === 'fit' ? ' · Vừa màn hình' : '')}
           </span>
           {nodes.length ? (
@@ -95,10 +94,9 @@ export function DiagramPanel({ p, kind, ds }: { p: Row; kind: string; ds: Datase
               </Btn>
             </>
           ) : null}
-        </div>
-      </div>
+      </Toolbar>
       {nodes.length ? (
-        <div className="diagram-scroll" data-canvas={kind} ref={canvasRef}>
+        <div className="ui-diagram-scroll" data-canvas={kind} ref={canvasRef}>
           <DiagramSvg ref={svgRef} p={p} kind={kind} nodes={nodes} edges={edges} ds={ds} width={width} height={height} scale={scale} canEdit={canEdit} />
         </div>
       ) : (
@@ -195,7 +193,7 @@ const DiagramSvg = forwardRef<SVGSVGElement, { p: Row; kind: string; nodes: Row[
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      className="diagram-svg"
+      className="ui-diagram-svg"
       data-project={p.id}
       data-diagram={kind}
       data-scale={scale}

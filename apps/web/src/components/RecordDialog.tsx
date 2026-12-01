@@ -1,8 +1,13 @@
 /**
  * Port `recordEditor` + `displayFields` + `lookupField` + `suggestField` + `formNote` + `relatedEditor` + `bindBidEditor`,
  * `projectEditor`, `removeEntry` của v8 (PLAN §8.5). Lỗi hiện trong hộp thoại như v8; thông điệp do máy chủ (hàm shared) sinh.
+ * Ô nhập dùng antd (quyết định T14): Select có tìm kiếm bỏ dấu, AutoComplete cho trường gợi ý, DatePicker dd/mm/yyyy
+ * (giá trị gửi API vẫn `YYYY-MM-DD`). Trường bắt buộc kiểm ngay trên biểu mẫu với đúng thông điệp của v8
+ * (`validatedFields`: "Vui lòng nhập …") — thay cho kiểm tra `required` của trình duyệt ở bản v8.
  */
 import { useMemo, useState, type ReactNode } from 'react';
+import { AutoComplete, DatePicker, Descriptions, Input, Select } from 'antd';
+import dayjs from 'dayjs';
 import {
   C,
   CHILD_REGISTERS,
@@ -29,7 +34,7 @@ import {
   type ModuleKey,
   type Row,
 } from '@goithau/shared';
-import { Btn, Modal, confirmDialog } from '../ui';
+import { Btn, FormField, FormGrid, Modal, Note, SubSection, confirmDialog, normFilter } from '../ui';
 import { act, canNow, itemsOf, useStore } from '../store';
 import { del, post, put, uuid } from '../lib/api';
 import { formatNumberInput, parseNumberInput } from '../lib/num';
@@ -61,10 +66,10 @@ export async function newRecord(type: string, projectId?: string, context?: { pa
       if (s.boot?.user.canCreateProject)
         s.openDialog(
           <Modal title="Tạo gói thầu trước" submitText="Thêm gói thầu" onSubmit={() => openProjectEditor()}>
-            <p className="dialog-text">Bản ghi nghiệp vụ cần gắn với một gói thầu.</p>
+            <p className="ui-dialog-text">Bản ghi nghiệp vụ cần gắn với một gói thầu.</p>
           </Modal>,
         );
-      else s.toast('Bạn chưa được phân quyền nhập liệu ở gói thầu nào.');
+      else s.toast('Bạn chưa được phân quyền nhập liệu ở gói thầu nào.', 'warning');
       return;
     }
     s.openDialog(<ChooseProject choices={choices} onChoose={(id) => newRecord(type, id, context)} />);
@@ -78,17 +83,18 @@ function ChooseProject({ choices, onChoose }: { choices: Row[]; onChoose: (id: s
   const [value, setValue] = useState('');
   return (
     <Modal title="Chọn gói thầu" submitText="Tiếp tục" onSubmit={() => (value ? onChoose(value) : Promise.reject(new Error('Vui lòng nhập gói thầu.')))}>
-      <label className="field">
-        <span>Gói thầu *</span>
-        <select required value={value} onChange={(e) => setValue(e.target.value)}>
-          <option value="">Chọn gói thầu</option>
-          {choices.map((p) => (
-            <option key={p.id} value={p.id}>
-              {shortRow(p)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <FormGrid>
+        <FormField label="Gói thầu" required wide htmlFor="f-choose-project">
+          <Select
+            id="f-choose-project"
+            value={value || undefined}
+            placeholder="Chọn gói thầu"
+            onChange={(v) => setValue(v ?? '')}
+            options={choices.map((p) => ({ value: p.id, label: shortRow(p) }))}
+            showSearch={{ filterOption: normFilter }}
+          />
+        </FormField>
+      </FormGrid>
     </Modal>
   );
 }
@@ -97,56 +103,82 @@ function ChooseProject({ choices, onChoose }: { choices: Row[]; onChoose: (id: s
 
 type Values = Record<string, any>;
 
-export function FieldInput({ field, value, onChange, ds, parent, record, disabled }: { field: FieldDef; value: any; onChange: (v: any) => void; ds: Dataset; parent: Row | null; record: Row | null; disabled?: boolean }) {
+export function FieldInput({ field, value, onChange, ds, parent, record, disabled, invalid }: { field: FieldDef; value: any; onChange: (v: any) => void; ds: Dataset; parent: Row | null; record: Row | null; disabled?: boolean; invalid?: boolean }) {
   const { key, type, options, required } = field;
-  const common = { name: key, required, disabled, id: 'f-' + key };
+  const id = 'f-' + key;
+  const status = invalid ? ('error' as const) : undefined;
   if (type === 'select')
     return (
-      <select {...common} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        {!value || !required ? <option value="">Chọn</option> : null}
-        {options!.map((v) => (
-          <option key={v} value={v}>
-            {key === 'bidStep' ? stepLabel(v) : v}
-          </option>
-        ))}
-      </select>
+      <Select
+        id={id}
+        status={status}
+        disabled={disabled}
+        value={value || undefined}
+        placeholder="Chọn"
+        allowClear={!required}
+        onChange={(v) => onChange(v ?? '')}
+        options={options!.map((v) => ({ value: v, label: key === 'bidStep' ? stepLabel(v) : v }))}
+        showSearch={{ filterOption: normFilter }}
+      />
     );
   if (type === 'ref') {
     const choices = refsFor(ds, parent, field.source!).filter((r) => r.id !== record?.id);
     const selected = choices.some((r) => r.id === value);
     return (
-      <select {...common} data-ref={field.source} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{'Chọn ' + field.label.toLocaleLowerCase('vi')}</option>
-        {value && !selected ? <option value={value}>{shortRow(ds.lookup(value))}</option> : null}
-        {choices.map((r) => (
-          <option key={r.id} value={r.id}>
-            {shortRow(r)}
-          </option>
-        ))}
-      </select>
+      <Select
+        id={id}
+        status={status}
+        disabled={disabled}
+        data-ref={field.source}
+        value={value || undefined}
+        placeholder={'Chọn ' + field.label.toLocaleLowerCase('vi')}
+        allowClear
+        onChange={(v) => onChange(v ?? '')}
+        options={[...(value && !selected ? [{ value, label: shortRow(ds.lookup(value)) }] : []), ...choices.map((r) => ({ value: r.id, label: shortRow(r) }))]}
+        showSearch={{ filterOption: normFilter }}
+      />
     );
   }
   if (type === 'suggest')
     return (
-      <>
-        <input {...common} list={'option-' + key} value={value ?? ''} maxLength={1000} onChange={(e) => onChange(e.target.value)} />
-        <datalist id={'option-' + key}>
-          {options!.map((v) => (
-            <option key={v} value={v} />
-          ))}
-        </datalist>
-      </>
+      <AutoComplete
+        id={id}
+        status={status}
+        disabled={disabled}
+        value={value ?? ''}
+        onChange={(v) => onChange(v)}
+        options={options!.map((v) => ({ value: v }))}
+        showSearch={{ filterOption: (input, option) => normFilter(input, { label: option?.value as string }) }}
+      >
+        <Input maxLength={1000} />
+      </AutoComplete>
     );
-  if (type === 'textarea') return <textarea {...common} maxLength={8000} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
-  if (numeric.has(type)) return <NumberInput {...common} type={type} value={value} onChange={onChange} />;
-  return <input {...common} type={type} value={value ?? ''} maxLength={['text', 'url'].includes(type) ? 1000 : undefined} onChange={(e) => onChange(e.target.value)} />;
+  if (type === 'textarea') return <Input.TextArea id={id} status={status} disabled={disabled} maxLength={8000} autoSize={{ minRows: 3, maxRows: 12 }} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
+  if (numeric.has(type)) return <NumberInput id={id} status={status} disabled={disabled} type={type} value={value} onChange={onChange} />;
+  if (type === 'date') {
+    const d = value ? dayjs(value) : null;
+    return (
+      <DatePicker
+        id={id}
+        status={status}
+        disabled={disabled}
+        className="ui-date"
+        style={{ width: '100%' }}
+        format="DD/MM/YYYY"
+        placeholder="dd/mm/yyyy"
+        value={d && d.isValid() ? d : null}
+        onChange={(v) => onChange(v ? v.format('YYYY-MM-DD') : '')}
+      />
+    );
+  }
+  return <Input id={id} status={status} disabled={disabled} type={type === 'url' ? 'url' : 'text'} value={value ?? ''} maxLength={['text', 'url'].includes(type) ? 1000 : undefined} onChange={(e) => onChange(e.target.value)} />;
 }
 
 /** Ô số: hiển thị vi-VN, chấp nhận "1.000.000" và "12,5"; tiền là số nguyên. */
-function NumberInput({ type, value, onChange, ...rest }: { type: string; value: any; onChange: (v: any) => void; name: string; required?: boolean; disabled?: boolean; id: string }) {
+function NumberInput({ type, value, onChange, ...rest }: { type: string; value: any; onChange: (v: any) => void; id: string; disabled?: boolean; status?: 'error' }) {
   const [text, setText] = useState(formatNumberInput(value, type));
   return (
-    <input
+    <Input
       {...rest}
       inputMode={monetary.has(type) ? 'numeric' : 'decimal'}
       value={text}
@@ -159,8 +191,8 @@ function NumberInput({ type, value, onChange, ...rest }: { type: string; value: 
   );
 }
 
-/** Lưới trường (v8 `displayFields`). */
-export function FieldGrid({ fields, values, setValue, ds, parent, record, hidden = () => false, mark = () => false, disabledKeys = [] }: {
+/** Lưới trường (v8 `displayFields`). Trường ẩn không hiển thị và không gửi lên (như `disabled` của v8). */
+export function FieldGrid({ fields, values, setValue, ds, parent, record, hidden = () => false, mark = () => false, disabledKeys = [], errors = {} }: {
   fields: FieldDef[];
   values: Values;
   setValue: (k: string, v: any) => void;
@@ -170,34 +202,38 @@ export function FieldGrid({ fields, values, setValue, ds, parent, record, hidden
   hidden?: (f: FieldDef) => boolean;
   mark?: (f: FieldDef) => boolean;
   disabledKeys?: string[];
+  errors?: Record<string, string>;
 }) {
   return (
-    <div className="form-grid">
-      {fields.map((f) => (
-        <label key={f.key} className={'field ' + (f.type === 'textarea' ? 'wide' : '')} hidden={hidden(f)} htmlFor={'f-' + f.key}>
-          <span>
-            {f.label}
-            {f.required || mark(f) ? ' *' : ''}
-          </span>
-          <FieldInput field={f} value={values[f.key]} onChange={(v) => setValue(f.key, v)} ds={ds} parent={parent} record={record} disabled={hidden(f) || disabledKeys.includes(f.key)} />
-        </label>
-      ))}
-    </div>
+    <FormGrid>
+      {fields
+        .filter((f) => !hidden(f))
+        .map((f) => (
+          <FormField key={f.key} label={f.label} required={f.required || mark(f)} wide={f.type === 'textarea'} htmlFor={'f-' + f.key} error={errors[f.key]}>
+            <FieldInput field={f} value={values[f.key]} onChange={(v) => setValue(f.key, v)} ds={ds} parent={parent} record={record} disabled={disabledKeys.includes(f.key)} invalid={!!errors[f.key]} />
+          </FormField>
+        ))}
+    </FormGrid>
   );
 }
 
 /** Xem chi tiết (displayFields readonly). */
 export function ReadonlyFields({ fields, values, ds }: { fields: FieldDef[]; values: Values; ds: Dataset }) {
   return (
-    <div className="record-details">
-      {fields.map(({ key, label, type }) => {
+    <Descriptions
+      className="ui-record-details"
+      size="small"
+      colon={false}
+      layout="vertical"
+      column={{ xs: 1, sm: 2 }}
+      items={fields.map(({ key, label, type }) => {
         const value = values[key] ?? '';
         let formatted: ReactNode;
         if (type === 'ref') formatted = shortRow(ds.lookup(value));
         else if (key === 'bidStep' && value) formatted = stepLabel(value);
         else if (type === 'url')
           formatted = validLink(value) ? (
-            <a href={value} target="_blank" rel="noopener noreferrer">
+            <a className="ui-link" href={value} target="_blank" rel="noopener noreferrer">
               Mở hồ sơ
             </a>
           ) : (
@@ -207,22 +243,40 @@ export function ReadonlyFields({ fields, values, ds }: { fields: FieldDef[]; val
         else if (value === '' || value === null) formatted = '—';
         else if (numeric.has(type)) formatted = vnd(value) + (type === 'percent' ? '%' : '');
         else formatted = String(value);
-        return (
-          <div key={key} className={type === 'textarea' ? 'wide log' : ''}>
-            <small>{label}</small>
-            {formatted}
-          </div>
-        );
+        return { key, label, span: type === 'textarea' ? 'filled' : 1, children: <span className={type === 'textarea' ? 'ui-log' : undefined}>{formatted}</span> };
       })}
-    </div>
+    />
   );
 }
 
-/** Payload gửi API: chỉ trường trên biểu mẫu; trường bị ẩn/khóa (đấu thầu khi không phải hồ sơ thầu…) bỏ như v8 (disabled → không có trong FormData). */
+/** Payload gửi API: chỉ trường trên biểu mẫu; trường bị ẩn (đấu thầu khi không phải hồ sơ thầu…) bỏ như v8 (disabled → không có trong FormData). */
 function payloadOf(fields: FieldDef[], values: Values, hidden: (f: FieldDef) => boolean) {
   const out: Record<string, unknown> = {};
   for (const f of fields) if (!hidden(f)) out[f.key] = values[f.key] ?? '';
   return out;
+}
+
+/**
+ * Kiểm tra trên biểu mẫu thay cho `required`/`type=url` của trình duyệt ở v8: cùng điều kiện, cùng thông điệp máy chủ
+ * (`validatedFields`). Trường bị khóa (không có quyền sửa) không kiểm — máy chủ giữ nguyên giá trị cũ.
+ */
+function checkFields(fields: FieldDef[], values: Values, skip: (f: FieldDef) => boolean): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const f of fields) {
+    if (skip(f)) continue;
+    const v = values[f.key];
+    const empty = v === '' || v === null || v === undefined;
+    if (f.required && empty) errors[f.key] = 'Vui lòng nhập ' + f.label.toLocaleLowerCase('vi') + '.';
+    else if (f.type === 'url' && !empty && !validLink(v)) errors[f.key] = f.label + ' có giá trị không hợp lệ.';
+  }
+  return errors;
+}
+/** Có lỗi → đưa con trỏ tới trường đầu tiên lỗi; trả về true nếu hợp lệ. */
+function passOrFocus(errors: Record<string, string>) {
+  const first = Object.keys(errors)[0];
+  if (!first) return true;
+  document.getElementById('f-' + first)?.focus();
+  return false;
 }
 
 export function RecordEditor({ type, existing, projectId, context }: { type: string; existing: Row | null; projectId: string; context?: { parentId?: string } }) {
@@ -237,7 +291,11 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
   const canDelete = canNow(projectId, module, 'delete') && type !== 'gates';
   const edit = wfFields(type, existing);
   const [values, setValues] = useState<Values>(() => ({ ...formDefaults(type, { ...(existing ?? {}), ...(context?.parentId ? { parentId: context.parentId } : {}) }) }));
-  const setValue = (k: string, v: any) => setValues((cur) => ({ ...cur, [k]: v }));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const setValue = (k: string, v: any) => {
+    setValues((cur) => ({ ...cur, [k]: v }));
+    if (errors[k]) setErrors(({ [k]: _, ...rest }) => rest);
+  };
   const isBid = values.kind === 'Hồ sơ thầu';
   const hidden = (f: FieldDef) => type === 'docs' && bidKeys.has(f.key) && (!isBid || (f.key === 'directMode' && values.bidMethod !== 'Chỉ định'));
   const mark = (f: FieldDef) => ['bidMethod', 'bidChannel', 'bidStep'].includes(f.key) && isBid;
@@ -246,7 +304,7 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
 
   if (!canEdit) {
     return (
-      <Modal title={existing?.title ?? config.label}>
+      <Modal title={existing?.title ?? config.label} wide>
         <ReadonlyFields fields={config.fields} values={existing ?? {}} ds={ds} />
         {existing ? <AttachmentPanel projectId={projectId} recordType={type} recordId={existing.id} canEdit={false} canDelete={false} /> : null}
       </Modal>
@@ -254,6 +312,9 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
   }
 
   const submit = async () => {
+    const found = checkFields(edit, values, hidden);
+    setErrors(found);
+    if (!passOrFocus(found)) return;
     const fields = payloadOf(edit, values, hidden);
     if (existing) await act(() => put(`/projects/${projectId}/records/${type}/${existing.id}`, { fields, version: existing.version }), 'Đã lưu dữ liệu.');
     else await act(() => post(`/projects/${projectId}/records/${type}`, { fields, requestId: uuid() }), 'Đã lưu dữ liệu.');
@@ -270,7 +331,7 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
           try {
             assertDeletable(ds, existing);
           } catch (e) {
-            useStore.getState().toast((e as Error).message);
+            useStore.getState().toast((e as Error).message, 'error');
             return;
           }
           confirmDialog({
@@ -291,18 +352,12 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
       : undefined;
 
   return (
-    <Modal title={existing ? 'Cập nhật · ' + config.label : config.add} onSubmit={submit} onDelete={onDelete} wide>
+    <Modal title={existing ? 'Cập nhật · ' + config.label : config.add} onSubmit={submit} onDelete={onDelete} wide noValidate>
       {notes.map((n, i) => (
-        <p className="notes" key={i}>
-          {n}
-        </p>
+        <Note key={i}>{n}</Note>
       ))}
-      <FieldGrid fields={edit} values={values} setValue={setValue} ds={ds} parent={p} record={existing ? { ...existing, type } : ({ type } as Row)} hidden={hidden} mark={mark} />
-      {type === 'docs' && isBid ? (
-        <p className="notes" data-forecast>
-          {forecastLine(values as Row, today)}
-        </p>
-      ) : null}
+      <FieldGrid fields={edit} values={values} setValue={setValue} ds={ds} parent={p} record={existing ? { ...existing, type } : ({ type } as Row)} hidden={hidden} mark={mark} errors={errors} />
+      {type === 'docs' && isBid ? <Note data-forecast="">{forecastLine(values as Row, today)}</Note> : null}
       {existing ? <RelatedEditor type={type} existing={existing} ds={ds} /> : null}
       {existing ? <AttachmentPanel projectId={projectId} recordType={type} recordId={existing.id} canEdit={canEdit} canDelete={canNow(projectId, module, 'delete')} /> : null}
     </Modal>
@@ -317,17 +372,20 @@ function RelatedEditor({ type, existing, ds }: { type: string; existing: Row; ds
       {children.map((child) => {
         const rows = ds.projectRows(existing.project, child).filter((r) => r.parentId === existing.id);
         return (
-          <section className="related-editor" key={child}>
-            <div className="panel-head">
-              <h3>{registers[child]!.label}</h3>
-              {canNow(existing.project, moduleOf(child), 'edit') ? (
-                <Btn icon="plus" onClick={() => newRecord(child, existing.project, { parentId: existing.id })}>
+          <SubSection
+            key={child}
+            className="ui-related"
+            title={registers[child]!.label}
+            action={
+              canNow(existing.project, moduleOf(child), 'edit') ? (
+                <Btn icon="plus" size="small" onClick={() => newRecord(child, existing.project, { parentId: existing.id })}>
                   {registers[child]!.add}
                 </Btn>
-              ) : null}
-            </div>
-            <RegisterTable ds={ds} type={child} rows={rows} />
-          </section>
+              ) : null
+            }
+          >
+            <RegisterTable ds={ds} type={child} rows={rows} size="small" />
+          </SubSection>
         );
       })}
     </>
@@ -349,8 +407,13 @@ function ProjectEditor({ existing }: { existing: Row | null }) {
   const all = wfFields('project', existing);
   const fields = all.filter((f) => financeView || !FINANCE_PROJECT_FIELDS.includes(f.key));
   const [values, setValues] = useState<Values>(() => formDefaults('project', existing ?? {}));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const disabledKeys = financeEdit ? [] : FINANCE_PROJECT_FIELDS;
   const canDelete = existing && canNow(existing.id, 'project', 'delete');
   const submit = async () => {
+    const found = checkFields(fields, values, (f) => disabledKeys.includes(f.key));
+    setErrors(found);
+    if (!passOrFocus(found)) return;
     const payload = payloadOf(fields, values, () => false);
     if (existing) {
       await act(() => put(`/projects/${existing.id}`, { fields: payload, version: existing.version }), 'Đã lưu dữ liệu.');
@@ -384,18 +447,22 @@ function ProjectEditor({ existing }: { existing: Row | null }) {
       }
     : undefined;
   return (
-    <Modal title={existing ? 'Sửa thông tin gói thầu' : 'Thêm gói thầu'} submitText="Lưu gói thầu" onSubmit={submit} onDelete={onDelete} wide>
+    <Modal title={existing ? 'Sửa thông tin gói thầu' : 'Thêm gói thầu'} submitText="Lưu gói thầu" onSubmit={submit} onDelete={onDelete} wide noValidate>
       <FieldGrid
         fields={fields}
         values={values}
-        setValue={(k, v) => setValues((c) => ({ ...c, [k]: v }))}
+        setValue={(k, v) => {
+          setValues((c) => ({ ...c, [k]: v }));
+          if (errors[k]) setErrors(({ [k]: _, ...rest }) => rest);
+        }}
         ds={ds}
         parent={existing}
         record={existing}
-        disabledKeys={financeEdit ? [] : FINANCE_PROJECT_FIELDS}
+        disabledKeys={disabledKeys}
+        errors={errors}
       />
-      <p className="notes">{PROJECT_FORM_NOTE}</p>
-      {!financeEdit && financeView ? <p className="notes">Bạn không có quyền sửa nhóm trường giá trị — hệ thống giữ nguyên các giá trị này.</p> : null}
+      <Note>{PROJECT_FORM_NOTE}</Note>
+      {!financeEdit && financeView ? <Note>Bạn không có quyền sửa nhóm trường giá trị — hệ thống giữ nguyên các giá trị này.</Note> : null}
       {existing ? <AttachmentPanel projectId={existing.id} recordType="project" recordId={existing.id} canEdit={canNow(existing.id, 'project', 'edit')} canDelete={canNow(existing.id, 'project', 'delete')} /> : null}
     </Modal>
   );
