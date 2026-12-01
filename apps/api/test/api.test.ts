@@ -43,6 +43,22 @@ describe('đăng nhập & phiên', () => {
     expect(locked.status).toBe(429);
     await prisma.authThrottle.deleteMany({});
   });
+
+  it('tên đăng nhập (T17): tạo người dùng bằng tên ngắn hoặc email, đăng nhập không phân biệt hoa thường, chặn sai dạng/trùng', async () => {
+    const created = await admin.post('/api/admin/users', { email: 'kythuat', fullName: 'Kỹ thuật', password: 'Matkhau@123' });
+    expect(created.status).toBe(201);
+    expect(created.body.user.email).toBe('kythuat');
+    expect((await admin.post('/api/admin/users', { email: 'moi@test.local', fullName: 'Người mới' })).status).toBe(201);
+    for (const bad of ['ab', 'a b', 'tên', '.admin', 'x@y'])
+      expect((await admin.post('/api/admin/users', { email: bad, fullName: 'Sai' })).body.message).toBe('Email hoặc tên đăng nhập không hợp lệ.');
+    expect((await admin.post('/api/admin/users', { email: 'KyThuat', fullName: 'Trùng' })).body.message).toBe('Email hoặc tên đăng nhập đã được dùng cho tài khoản khác.');
+    const a = agent(app);
+    const ok = await a.post('/api/auth/login', { email: ' KYTHUAT ', password: 'Matkhau@123' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.mustChangePassword).toBe(true);
+    expect((await agent(app).post('/api/auth/login', { email: 'kythuat', password: 'sai-mat-khau' })).body.message).toBe('Email hoặc mật khẩu không đúng.');
+    await prisma.authThrottle.deleteMany({});
+  });
 });
 
 describe('gói thầu, điều kiện, chuyển giai đoạn', () => {

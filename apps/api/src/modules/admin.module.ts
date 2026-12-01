@@ -14,8 +14,14 @@ import { hashPassword, passwordProblem, tempPassword } from '../common/password'
 import { StorageService } from '../common/storage';
 import { toV8 } from '../common/row-mapper';
 
+/**
+ * Tên đăng nhập (T17): email, hoặc tên ngắn 3–64 ký tự gồm chữ không dấu, số, `.` `_` `-` (vd. "admin"). Lưu chung cột
+ * `users.email` (duy nhất không phân biệt hoa thường); đăng nhập so khớp `lower(email)` như cũ.
+ */
+const LOGIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/;
+const isLoginId = (s: string) => LOGIN_NAME.test(s) || z.email().safeParse(s).success;
 const UserBody = z.object({
-  email: z.string().email('Email không hợp lệ.').max(320),
+  email: z.string().trim().max(320).refine(isLoginId, 'Email hoặc tên đăng nhập không hợp lệ.'),
   fullName: z.string().trim().min(1, 'Vui lòng nhập họ tên.').max(200),
   isSystemAdmin: z.boolean().optional(),
   canCreateProject: z.boolean().optional(),
@@ -64,7 +70,7 @@ export class AdminController {
   async createUser(@CurrentActor() actor: Actor, @Body() body: unknown, @ReqMeta() meta: AuditMeta) {
     const b = UserBody.parse(body);
     const exists = await this.prisma.$queryRaw<{ id: string }[]>`SELECT id FROM users WHERE lower(email) = ${b.email.toLowerCase()}`;
-    if (exists.length) throw badRequest('Email đã được dùng cho tài khoản khác.');
+    if (exists.length) throw badRequest('Email hoặc tên đăng nhập đã được dùng cho tài khoản khác.');
     const temp = b.password || tempPassword();
     const problem = passwordProblem(temp);
     if (problem) throw badRequest(problem);
