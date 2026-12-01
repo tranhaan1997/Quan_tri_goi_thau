@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Điều hành các gói thầu xây lắp từ pháp lý đến hoàn công, quyết toán, hóa đơn và P&L.">
+<title>ACT Group · Quản trị gói thầu</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="bid-timeline.js"></script>
+<script defer src="workflow-data.js"></script>
+<script defer src="workflow.js"></script>
+<script defer src="catalog-import.js"></script>
+<script defer src="raci.js"></script>
+<script defer src="diagrams.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Điều hướng chính">
+<div class="brand"><img class="brand-logo" src="act-group-logo.jpg" alt="Logo ACT Group"><div><strong>ACT Group</strong><small>Quản trị gói thầu</small></div></div>
+<div class="sidebody" id="navigation"></div>
+<div class="sidefoot"><span class="local-dot"></span><div><b>Dữ liệu cục bộ</b><small>Lưu trên trình duyệt này</small></div></div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+<button id="menu" class="icon-btn menu" type="button" aria-label="Mở điều hướng"></button>
+<span class="breadcrumb" id="breadcrumb"></span>
+<div class="topright"><button id="backup" type="button" class="btn top-btn" aria-label="Sao lưu" title="Sao lưu"></button><button id="import" type="button" class="btn top-btn" aria-label="Nhập bản sao" title="Nhập bản sao"></button><input type="file" hidden id="import-file" accept=".json,application/json"><img class="header-logo" src="act-group-logo.jpg" alt="ACT Group"></div>
+</header>
+<div class="local-notice"><span><strong>Dữ liệu riêng trên thiết bị này.</strong> Chưa đồng bộ giữa laptop, iPhone và người dùng.</span><button type="button" class="btn" data-act="storage-help">Dữ liệu &amp; chia sẻ</button></div><main id="main"></main>
+</div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

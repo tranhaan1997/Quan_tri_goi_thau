@@ -1,0 +1,112 @@
+# Triển khai máy chủ nội bộ (PLAN §12.1):
+#   docker compose --env-file infra/.env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml up -d --build
+# HTTPS: đặt chứng chỉ vào TLS_CERT_DIR (tls.crt + tls.key) để container web tự kết thúc TLS, hoặc để trống và cho
+# reverse proxy phía trước trỏ về <máy chủ>:HTTP_PORT — docs/VAN_HANH.md §1.
+# Chung máy chủ với ACTES: tên stack, cổng (HTTP_PORT/HTTPS_PORT/POSTGRES_HOST_PORT), volume, CSDL, bucket, BACKUP_DIR riêng.
+name: act-goithau
+x-api: &api
+  # api và worker dùng CHUNG một image, khác nhau ở lệnh chạy.
+  image: act-goithau-api:local
+  build: { context: .., dockerfile: infra/Dockerfile.api }
+  pull_policy: build                   # Portainer "Pull and redeploy" không tự build lại image đã có → luôn build
+  restart: unless-stopped
+  init: true                           # tini làm PID 1: chuyển SIGTERM cho Node
+  depends_on: { postgres: { condition: service_healthy } }
+  environment: &apienv
+    TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    NODE_ENV: production
+    DATABASE_URL: postgresql://${POSTGRES_USER:-goithau}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-goithau}?schema=public
+    S3_ENDPOINT: http://minio:9000
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:-goithau}
+    S3_SECRET_KEY: ${S3_SECRET_KEY}
+    S3_BUCKET: ${S3_BUCKET:-goithau-files}
+    FILES_DIR: ${FILES_DIR:-/tmp/goithau-files}
+    UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+    PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+    COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    SESSION_MAX_AGE_HOURS: ${SESSION_MAX_AGE_HOURS:-720}
+    TRUST_PROXY: ${TRUST_PROXY:-1}
+    LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
+    LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@act.local}
+    APP_VERSION: ${APP_VERSION:-0.1.0}
+    # CHỈ staging/đào tạo: cố định "hôm nay". Production để trống.
+    APP_TODAY: ${APP_TODAY:-}
+    # Đợt 2 — email nhắc hạn (chưa bật)
+    MAIL_ENABLED: ${MAIL_ENABLED:-false}
+    MAIL_DAILY_LIMIT: ${MAIL_DAILY_LIMIT:-300}
+    MAIL_SEND_FROM: ${MAIL_SEND_FROM:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASS: ${SMTP_PASS:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+services:
+  minio:
+    # Production luôn chạy MinIO (dev bật bằng profile "files")
+    profiles: !reset []
+  api:
+    <<: *api
+    # 2 bản sau nginx: chia tải và còn phục vụ khi một bản lỗi. `up -d` sau khi build tạo lại cả hai bản cùng lúc
+    # → gián đoạn ngắn khi nâng cấp (nên làm ngoài giờ). Migration dùng expand/contract (PLAN §5.6).
+    command: ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec ./node_modules/.bin/tsx src/main.ts"]
+    deploy: { replicas: 2 }
+    expose: ["3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s                # gồm prisma migrate deploy + tsx biên dịch lúc khởi động
+  worker:
+    <<: *api
+    # ĐÚNG 1 bản — job dọn phiên, làm mới digest qua nửa đêm, dọn tệp đã xóa; đợt 2: email (PLAN §7.13).
+    command: ["./node_modules/.bin/tsx", "src/worker.ts"]
+    environment:
+      <<: *apienv
+      WORKER_ENABLED: "true"
+    # Đợi api khỏe = migration đã áp xong (worker không tự chạy migrate deploy).
+    depends_on:
+      postgres: { condition: service_healthy }
+      api: { condition: service_healthy }
+  web:
+    build: { context: .., dockerfile: infra/Dockerfile.web }
+    image: act-goithau-web:local
+    pull_policy: build
+    restart: unless-stopped
+    depends_on: [api]
+    # Có chứng chỉ: 443 phục vụ, 80 chuyển hướng HTTPS. Không có: 80 phục vụ HTTP (sau reverse proxy).
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes:
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+  backup:
+    # pg_dump -Fc hằng ngày, giữ 30 ngày (PLAN §12.4). Script chép vào image (Portainer Git stack không bind-mount được).
+    image: act-goithau-backup:local
+    pull_policy: build
+    build:
+      context: ./backup
+      dockerfile_inline: |
+        FROM postgres:16
+        COPY backup.sh /backup.sh
+    restart: unless-stopped
+    depends_on: { postgres: { condition: service_healthy } }
+    environment: { TZ: "${TZ:-Asia/Ho_Chi_Minh}", PGPASSWORD: "${POSTGRES_PASSWORD}", PGHOST: postgres, PGUSER: "${POSTGRES_USER:-goithau}", PGDATABASE: "${POSTGRES_DB:-goithau}", KEEP_DAYS: "30" }
+    volumes: ["${BACKUP_DIR:-/srv/goithau-backup}:/backups"]
+    entrypoint: ["sh", "-c", "while true; do sh /backup.sh; sleep 86400; done"]
+  backup-files:
+    # mc mirror bucket tệp đính kèm hằng ngày vào ${BACKUP_DIR}/files (chỉ thêm, không xóa).
+    image: act-goithau-backup-files:local
+    pull_policy: build
+    build:
+      context: ./backup
+      dockerfile_inline: |
+        FROM ${MC_IMAGE:-pgsty/mc:RELEASE.2026-08-04T00-00-00Z}
+        COPY backup-files.sh /backup-files.sh
+    restart: unless-stopped
+    depends_on: [minio]
+    environment: { S3_ENDPOINT: "http://minio:9000", S3_ACCESS_KEY: "${S3_ACCESS_KEY:-goithau}", S3_SECRET_KEY: "${S3_SECRET_KEY}", S3_BUCKET: "${S3_BUCKET:-goithau-files}" }
+    volumes: ["${BACKUP_DIR:-/srv/goithau-backup}:/backups"]
+    entrypoint: ["sh", "-c", "sleep 120; while true; do sh /backup-files.sh; sleep 86400; done"]   # đợi MinIO sẵn sàng ở lượt đầu

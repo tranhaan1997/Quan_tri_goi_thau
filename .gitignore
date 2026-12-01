@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+infra/.env
+*.log
+coverage/
+.turbo/
+infra/data/
+# Chứng chỉ TLS thật (TLS_CERT_DIR mặc định infra/certs) — không bao giờ commit
+infra/certs/
+*.key
+*.pem
+apps/api/storage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+# Ngoại lệ: thư mục dist của mã gốc v8 (oracle cho golden test) phải được commit
+!docs/ACT-Group-Quan-tri-goi-thau-v8/dist/

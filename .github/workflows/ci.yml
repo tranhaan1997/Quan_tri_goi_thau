@@ -1,0 +1,77 @@
+# CI (PLAN §10.7): Postgres 16 (UTF8, Asia/Ho_Chi_Minh) → cài đặt → prisma generate → typecheck → codegen không đổi
+# → schema-v8 khớp v8 → migrate deploy → nạp bộ dữ liệu đào tạo → test (golden 2.000 tập, API, web) → build web.
+# Luôn đọc số test bị bỏ qua: phải = 0.
+name: CI
+
+on:
+  push:
+    branches: [main, release]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: goithau
+          POSTGRES_PASSWORD: goithau_ci
+          POSTGRES_DB: goithau_test
+          POSTGRES_INITDB_ARGS: --encoding=UTF8
+          TZ: Asia/Ho_Chi_Minh
+          PGTZ: Asia/Ho_Chi_Minh
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U goithau" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://goithau:goithau_ci@localhost:5432/goithau_test?schema=public
+      TZ: Asia/Ho_Chi_Minh
+      APP_TODAY: '2026-12-01'
+      COOKIE_SECURE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @goithau/api exec prisma generate
+      - run: pnpm typecheck
+      # Siêu dữ liệu là nguồn duy nhất: sinh lại phải không đổi; schema hiệu lực v8 trích lại phải đúng tệp đóng băng
+      - run: pnpm codegen && git diff --exit-code
+      - run: node tools/schema-extract/extract.mjs --check
+      - run: pnpm --filter @goithau/api exec prisma migrate deploy
+      # Bộ dữ liệu đào tạo phải qua parseBackup của v8 và nạp được (CSDL test được xóa lại trong từng bộ test API)
+      - run: pnpm fixtures:load docs/fixtures/dao-tao-v8.json
+      - name: Test shared + golden (2.000 tập ngẫu nhiên)
+        run: pnpm --filter @goithau/shared exec vitest run --reporter=default --reporter=json --outputFile=../../shared-results.json
+        env:
+          GOLDEN_SETS: '2000'
+      - name: Test API (tích hợp, ma trận quyền, mô hình rút gọn, schema)
+        run: pnpm --filter @goithau/api exec vitest run --reporter=default --reporter=json --outputFile=../../api-results.json
+        env:
+          MODEL_SEEDS: '3'
+          MODEL_OPS: '70'
+      - name: Test web (unit + so khớp giao diện)
+        run: pnpm --filter @goithau/web exec vitest run --reporter=default --reporter=json --outputFile=../../web-results.json
+      - name: Số test bị bỏ qua phải = 0
+        run: |
+          node -e "
+            const fs = require('fs');
+            let skipped = 0, total = 0;
+            for (const f of ['shared-results.json', 'api-results.json', 'web-results.json']) {
+              if (!fs.existsSync(f)) continue;
+              const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+              skipped += (r.numPendingTests || 0) + (r.numTodoTests || 0);
+              total += r.numTotalTests || 0;
+              console.log(f, 'tổng', r.numTotalTests, 'qua', r.numPassedTests, 'bỏ qua', (r.numPendingTests || 0) + (r.numTodoTests || 0));
+            }
+            if (skipped > 0) { console.error('Có ' + skipped + ' test bị bỏ qua.'); process.exit(1); }
+            if (!total) { console.error('Không đọc được kết quả test.'); process.exit(1); }
+          "
+      - run: pnpm --filter @goithau/web build
+      # Playwright (pnpm --filter @goithau/web test:ui) chạy trước mỗi lần phát hành lên production:
+      # cần `pnpm --filter @goithau/web exec playwright install --with-deps chromium` + API/Vite đang chạy — xem docs/TRIEN_KHAI.md.

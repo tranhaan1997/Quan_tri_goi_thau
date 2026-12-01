@@ -1,0 +1,26 @@
+# Image dùng chung cho api và worker (khác nhau ở lệnh chạy). Build từ gốc repo:
+#   docker build -f infra/Dockerfile.api .
+FROM node:22-slim
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH TZ=Asia/Ho_Chi_Minh COREPACK_HOME=/opt/corepack CHECKPOINT_DISABLE=1
+RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+
+# 1) Phụ thuộc: chép MỌI package.json của workspace + pnpm-lock.yaml để --frozen-lockfile đối chiếu được lockfile.
+#    Cài cả devDependencies: tsx chạy mã TypeScript, prisma CLI chạy migrate deploy lúc khởi động.
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN pnpm install --filter @goithau/api... --frozen-lockfile
+
+# 2) Mã nguồn + Prisma Client (sinh lúc build; lúc chạy chỉ đọc)
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+RUN pnpm --filter @goithau/api exec prisma generate
+
+# Chạy bằng user không phải root; tệp tải lên nằm ở MinIO (S3_ENDPOINT) nên không ghi đĩa trong container.
+USER node
+WORKDIR /app/apps/api
+EXPOSE 3000
+# api: migrate deploy rồi chạy API (docker-compose.prod.yml đặt lệnh). worker: ./node_modules/.bin/tsx src/worker.ts
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec ./node_modules/.bin/tsx src/main.ts"]

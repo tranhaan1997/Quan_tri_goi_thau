@@ -1,0 +1,25 @@
+﻿ACT GROUP · QUẢN TRỊ GÓI THẦU
+Bản lưu mã nguồn phiên bản 8 đang chạy trên ChatGPT Sites
+Commit: fc6ff4e458552608701914310a5665d6af6375fa
+
+MỞ ỨNG DỤNG TRÊN WINDOWS
+1. Giải nén toàn bộ tệp ZIP vào một thư mục.
+2. Mở dist\index.html bằng Google Chrome hoặc Microsoft Edge.
+3. Để tiếp tục trên cùng dữ liệu, dùng cùng trình duyệt, hồ sơ trình duyệt và đường dẫn tệp. Hãy dùng nút Sao lưu trước khi chuyển thư mục hoặc đổi máy.
+
+Nếu muốn dùng địa chỉ cục bộ cố định và máy đã có Python, mở PowerShell trong thư mục có tệp hướng dẫn này rồi chạy:
+    python -m http.server 8765 --bind 127.0.0.1 --directory dist
+Sau đó mở http://127.0.0.1:8765/ trong trình duyệt. Giữ cửa sổ PowerShell mở trong lúc sử dụng. Dữ liệu của địa chỉ này được trình duyệt lưu riêng với dữ liệu khi mở tệp trực tiếp.
+
+CHUYỂN DỮ LIỆU ĐÃ NHẬP
+1. Mở Site hoặc bản cục bộ trong đúng trình duyệt và hồ sơ đã nhập dữ liệu.
+2. Bấm Sao lưu để tải tệp JSON.
+3. Tại bản cục bộ đích, bấm Nhập bản sao, chọn tệp JSON và xác nhận bổ sung.
+
+Bản nhập bổ sung các gói thầu chưa có cùng hồ sơ đi kèm. Thay đổi của gói đã tồn tại không được hợp nhất. Mỗi trình duyệt hoặc địa chỉ mở ứng dụng có kho dữ liệu riêng.
+
+PHẠM VI BẢN LƯU
+Thư mục dist chứa toàn bộ HTML, CSS, JavaScript và logo của ứng dụng. Ứng dụng cục bộ chạy bằng trình duyệt, không cần build. Dữ liệu minh họa có sẵn trong mã nguồn và có thể bật tại Danh mục gói thầu.
+Thư mục tests chứa bài kiểm thử đi kèm mã nguồn. Nếu đã có Node.js, chạy node tests/raci.cjs từ thư mục này.
+Tệp .openai/hosting.json ghi cấu hình triển khai của Site gốc.
+Quyền chia sẻ và đăng nhập trên ChatGPT Sites vẫn thuộc nền tảng. Hồ sơ được lưu dưới dạng liên kết vẫn mở từ địa chỉ gốc và có thể cần Internet cùng quyền truy cập. ZIP này chứa mã nguồn và tài nguyên, còn dữ liệu đã nhập chuyển bằng tệp JSON như trên.

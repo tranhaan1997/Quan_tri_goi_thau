@@ -1,0 +1,23 @@
+# Ngữ cảnh build Docker = gốc repo (infra/Dockerfile.api, infra/Dockerfile.web).
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.turbo
+**/playwright-report
+**/test-results
+**/*.log
+**/*.tsbuildinfo
+# Bí mật / dữ liệu cục bộ — không bao giờ đưa vào image
+**/.env
+**/.env.*
+infra/certs
+infra/data
+apps/api/storage
+**/*.dump
+# Không dùng khi build
+.git
+.github
+.vscode
+.idea
+docs

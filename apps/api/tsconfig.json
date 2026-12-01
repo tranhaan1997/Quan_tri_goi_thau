@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": false,
+    "types": ["node"]
+  },
+  "include": ["src", "test", "prisma/seed.ts", "../../tools/v8-fixtures/*.ts"]
+}

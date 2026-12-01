@@ -1,0 +1,262 @@
+/* Lớp giao diện mới (tiền tố ui-) — PLAN §8.1. Không sửa legacy.css. Design tokens lấy từ v8 (§8.2). */
+:root {
+  --ui-overlay: #09162e86;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+a.nav-btn {
+  text-decoration: none;
+}
+.tabs a.btn {
+  text-decoration: none;
+}
+
+/* Đăng nhập */
+.ui-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: linear-gradient(105deg, #132440, #193468 80%, #20447e);
+}
+.ui-login-card {
+  width: min(420px, 100%);
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+}
+.ui-login-card h1 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.ui-login-brand {
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ui-login-brand strong {
+  color: var(--ink);
+}
+.ui-login-brand small {
+  color: var(--muted);
+}
+.ui-password .actions {
+  margin-top: 8px;
+}
+
+/* Topbar: menu người dùng */
+.ui-usermenu {
+  position: relative;
+}
+.ui-menu {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  z-index: 20;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 36px #0d1c4033;
+  min-width: 220px;
+  padding: 6px;
+  display: grid;
+}
+.ui-menu button {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.ui-menu button:hover {
+  background: #f0f5ff;
+}
+.ui-updated {
+  margin-bottom: 0;
+}
+
+/* Tìm nhanh Ctrl+K */
+.ui-palette {
+  position: fixed;
+  inset: 0;
+  background: var(--ui-overlay);
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 12px 12px;
+}
+.ui-palette-box {
+  width: min(620px, 100%);
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 16px 60px #0d1c4066;
+  overflow: hidden;
+}
+.ui-palette-box input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px;
+  font-size: 16px;
+  max-width: none;
+}
+.ui-palette-list {
+  max-height: 60vh;
+  overflow: auto;
+  display: grid;
+}
+.ui-palette-list button {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.ui-palette-list button:hover {
+  background: #f6f9ff;
+}
+.ui-palette-list small {
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Bảng: công cụ xuất, số tệp, hàng thao tác */
+.ui-table-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 18px 8px;
+}
+.related-editor .ui-table-tools {
+  padding: 0 10px 6px;
+}
+.ui-export {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 13px;
+}
+.ui-row-actions {
+  white-space: nowrap;
+}
+.ui-file-count {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 6px;
+}
+.ui-report-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* Hộp thoại rộng (biểu mẫu nhiều trường) */
+dialog.ui-wide-dialog {
+  width: min(880px, calc(100% - 24px));
+}
+.ui-attachments {
+  margin-top: 15px;
+}
+.ui-preview {
+  border-top: 1px solid var(--line);
+  padding: 10px;
+}
+.ui-preview img {
+  max-width: 100%;
+  max-height: 60vh;
+  display: block;
+  margin: auto;
+}
+.ui-preview iframe {
+  width: 100%;
+  height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ui-json {
+  font-size: 12px;
+  background: #f6f8fc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  overflow: auto;
+  max-height: 40vh;
+}
+.ui-mono {
+  font-family: Consolas, monospace;
+  font-size: 16px;
+}
+
+/* Quản trị: lưới quyền */
+.ui-perm-grid td,
+.ui-perm-grid th {
+  text-align: center;
+}
+.ui-perm-grid td:first-child,
+.ui-perm-grid th:first-child {
+  text-align: left;
+}
+.ui-perm-grid input {
+  width: 18px;
+  height: 18px;
+}
+
+/* Hộp thoại toàn màn hình ở ≤ 615px (PLAN §8.8) */
+@media (max-width: 615px) {
+  dialog,
+  dialog.ui-wide-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    margin: 0;
+  }
+}
+
+/* Bảng thành thẻ ở ≤ 720px (PLAN §8.3) */
+@media (max-width: 720px) {
+  .ui-cards table,
+  .ui-cards tbody,
+  .ui-cards tr,
+  .ui-cards td {
+    display: block;
+    width: 100%;
+  }
+  .ui-cards thead {
+    display: none;
+  }
+  .ui-cards tr {
+    border-top: 1px solid var(--line);
+    padding: 8px 0;
+  }
+  .ui-cards td {
+    border-top: 0;
+    padding: 4px 13px;
+    max-width: none;
+    min-width: 0;
+  }
+  .ui-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ui-cards td.name-cell::before {
+    display: none;
+  }
+}
+
+/* Điện thoại: v8 ẩn .avatar ở ≤ 700px — giữ ảnh đại diện của menu người dùng để vẫn đăng xuất/đổi mật khẩu được */
+@media (max-width: 700px) {
+  .ui-usermenu .avatar {
+    display: grid;
+  }
+  .ui-usermenu .top-btn {
+    padding: 4px;
+  }
+}

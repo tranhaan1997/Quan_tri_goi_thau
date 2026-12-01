@@ -1,0 +1,4005 @@
+{
+  "_note": "Sinh tự động bởi tools/schema-extract từ docs/ACT-Group-Quan-tri-goi-thau-v8 (commit fc6ff4e4). KHÔNG sửa tay.",
+  "projectFields": [
+    {
+      "key": "title",
+      "label": "Tên gói thầu",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "code",
+      "label": "Mã gói thầu",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "client",
+      "label": "Tên doanh nghiệp CĐT theo Giấy phép ĐKKD",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "taxId",
+      "label": "Mã số ĐKKD / MST",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "investment",
+      "label": "Tên dự án theo giấy phép đầu tư",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "mainWork",
+      "label": "Nội dung công việc chính của gói thầu",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "leadUnit",
+      "label": "Đơn vị chủ trì",
+      "type": "select",
+      "required": false,
+      "options": [
+        "ACT Holding",
+        "ACT Telecom",
+        "ACT Service",
+        "ACT IDS",
+        "ACT NET",
+        "ACT Energy",
+        "ACT Solution",
+        "ACT Hightech",
+        "SDT",
+        "ACT Group",
+        "ACT Miền Nam"
+      ]
+    },
+    {
+      "key": "province",
+      "label": "Tỉnh / Thành phố",
+      "type": "select",
+      "required": false,
+      "options": [
+        "An Giang",
+        "Bắc Ninh",
+        "Cà Mau",
+        "Cần Thơ",
+        "Cao Bằng",
+        "Đà Nẵng",
+        "Đắk Lắk",
+        "Điện Biên",
+        "Đồng Nai",
+        "Đồng Tháp",
+        "Gia Lai",
+        "Hà Nội",
+        "Hà Tĩnh",
+        "Hải Phòng",
+        "Hưng Yên",
+        "Huế",
+        "Khánh Hòa",
+        "Lai Châu",
+        "Lâm Đồng",
+        "Lạng Sơn",
+        "Lào Cai",
+        "Nghệ An",
+        "Ninh Bình",
+        "Phú Thọ",
+        "Quảng Ngãi",
+        "Quảng Ninh",
+        "Quảng Trị",
+        "Sơn La",
+        "Tây Ninh",
+        "Thái Nguyên",
+        "Thanh Hóa",
+        "TP.HCM",
+        "Tuyên Quang",
+        "Vĩnh Long"
+      ]
+    },
+    {
+      "key": "site",
+      "label": "Địa điểm công trường",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "contractRef",
+      "label": "Số hợp đồng",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "signedDate",
+      "label": "Ngày ký hợp đồng",
+      "type": "date",
+      "required": false
+    },
+    {
+      "key": "owner",
+      "label": "Chỉ huy trưởng / QLDA",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "estimateStatus",
+      "label": "Giá dự toán gói thầu gồm VAT · trạng thái",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Chưa có thông tin",
+        "Dự kiến",
+        "Chính thức"
+      ]
+    },
+    {
+      "key": "estimateGross",
+      "label": "Giá dự toán gói thầu gồm VAT (đồng)",
+      "type": "moneyOptional",
+      "required": false
+    },
+    {
+      "key": "bidStatus",
+      "label": "Giá dự thầu gồm VAT · trạng thái",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Chưa có thông tin",
+        "Dự kiến",
+        "Chính thức"
+      ]
+    },
+    {
+      "key": "bidGross",
+      "label": "Giá dự thầu gồm VAT (đồng)",
+      "type": "moneyOptional",
+      "required": false
+    },
+    {
+      "key": "contractStatus",
+      "label": "Giá hợp đồng gồm VAT · trạng thái",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Chưa có thông tin",
+        "Dự kiến",
+        "Chính thức"
+      ]
+    },
+    {
+      "key": "contractGross",
+      "label": "Giá hợp đồng gồm VAT (đồng)",
+      "type": "moneyOptional",
+      "required": false
+    },
+    {
+      "key": "contractVat",
+      "label": "Tiền VAT của giá hợp đồng (đồng)",
+      "type": "moneyOptional",
+      "required": false
+    },
+    {
+      "key": "contract",
+      "label": "Giá hợp đồng trước VAT dùng cho P&L (đồng)",
+      "type": "money",
+      "required": false
+    },
+    {
+      "key": "startStatus",
+      "label": "Ngày bắt đầu · trạng thái",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Chưa có thông tin",
+        "Kế hoạch"
+      ]
+    },
+    {
+      "key": "start",
+      "label": "Ngày bắt đầu",
+      "type": "date",
+      "required": false
+    },
+    {
+      "key": "dueStatus",
+      "label": "Ngày hoàn thành · trạng thái",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Chưa có thông tin",
+        "Kế hoạch",
+        "Yêu cầu của CĐT"
+      ]
+    },
+    {
+      "key": "due",
+      "label": "Ngày hoàn thành",
+      "type": "date",
+      "required": false
+    },
+    {
+      "key": "budget",
+      "label": "Ngân sách chi phí trước VAT (đồng)",
+      "type": "money",
+      "required": false
+    },
+    {
+      "key": "remaining",
+      "label": "Chi phí ước tính còn lại trước VAT (đồng)",
+      "type": "moneyOptional",
+      "required": false
+    },
+    {
+      "key": "unit",
+      "label": "Đơn vị thực hiện (dữ liệu cũ)",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "notes",
+      "label": "Phạm vi / Ghi chú",
+      "type": "textarea",
+      "required": false
+    }
+  ],
+  "registers": {
+    "docs": {
+      "label": "Pháp lý & hồ sơ",
+      "help": "Theo dõi phiên bản, thời hạn và tình trạng phê duyệt hồ sơ của từng gói thầu.",
+      "icon": "file",
+      "add": "Thêm hồ sơ",
+      "columns": [
+        "title",
+        "kind",
+        "owner",
+        "submitted",
+        "effective",
+        "expiry",
+        "due",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên hồ sơ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm hồ sơ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Pháp lý",
+            "Hợp đồng / Phụ lục",
+            "Bảo lãnh / Bảo hiểm",
+            "Thiết kế / Bản vẽ",
+            "Biện pháp thi công",
+            "Bàn giao mặt bằng",
+            "Hồ sơ khác",
+            "Hồ sơ thầu"
+          ]
+        },
+        {
+          "key": "ref",
+          "label": "Số hiệu / Phiên bản",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn nộp / Ngày hết hiệu lực",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chưa nộp",
+            "Đã nộp",
+            "Cần bổ sung",
+            "Đã duyệt / Có hiệu lực",
+            "Chưa ký - dự kiến",
+            "Đã ký"
+          ]
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hồ sơ (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "ownerId",
+          "label": "Người phụ trách",
+          "type": "ref",
+          "required": false,
+          "source": "people"
+        },
+        {
+          "key": "partner",
+          "label": "Đối tác",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "duty",
+          "label": "Nhiệm vụ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "submitted",
+          "label": "Ngày nộp",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "effective",
+          "label": "Ngày có hiệu lực",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "expiry",
+          "label": "Ngày hết hiệu lực",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "issueDate",
+          "label": "Ngày phát sinh",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "issue",
+          "label": "Vướng mắc",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "solution",
+          "label": "Đề xuất / Phương án xử lý",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "resolution",
+          "label": "Tiến độ giải quyết",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "bidMethod",
+          "label": "Hình thức lựa chọn nhà thầu",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Chỉ định",
+            "Chào hàng cạnh tranh",
+            "Đấu thầu hạn chế",
+            "Đấu thầu rộng rãi"
+          ]
+        },
+        {
+          "key": "bidChannel",
+          "label": "Hình thức đấu thầu",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Qua mạng",
+            "Trực tiếp"
+          ]
+        },
+        {
+          "key": "directMode",
+          "label": "Quy trình chỉ định",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Thông thường",
+            "Rút gọn"
+          ]
+        },
+        {
+          "key": "bidScenario",
+          "label": "Kịch bản số ngày",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Thông thường",
+            "Nhanh"
+          ]
+        },
+        {
+          "key": "bidStep",
+          "label": "Tiến độ pháp lý đấu thầu hiện tại",
+          "type": "select",
+          "required": false,
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21"
+          ]
+        },
+        {
+          "key": "bidDate",
+          "label": "Ngày trên hồ sơ / ngày ghi nhận bước",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "bidDateBasis",
+          "label": "Mốc ngày ghi nhận",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Đã hoàn thành bước",
+            "Bắt đầu bước"
+          ]
+        },
+        {
+          "key": "approvalDate",
+          "label": "Ngày phê duyệt kết quả thực tế",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "bidOverrides",
+          "label": "Điều chỉnh số ngày lịch theo bước (mỗi dòng: số bước=số ngày)",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "resources": {
+      "label": "Nguồn lực",
+      "help": "Đối chiếu số lượng cần và số lượng đã sẵn sàng theo từng hạng mục và mốc huy động.",
+      "icon": "box",
+      "add": "Thêm nguồn lực",
+      "columns": [
+        "title",
+        "work",
+        "kind",
+        "design",
+        "needed",
+        "ready",
+        "gap",
+        "status",
+        "owner",
+        "due"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên nguồn lực",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm nguồn lực",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Vật tư ACT cấp",
+            "Nhân lực",
+            "Phương tiện",
+            "Thiết bị",
+            "Kho bãi",
+            "Nhà thầu phụ",
+            "Nguồn lực khác",
+            "Vật tư chính CĐT cấp",
+            "Bảo hộ lao động"
+          ]
+        },
+        {
+          "key": "work",
+          "label": "Hạng mục sử dụng",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "needed",
+          "label": "Số lượng cần dự kiến",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "ready",
+          "label": "Số lượng đã đảm bảo (dữ liệu cũ)",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Ngày cần",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "source",
+          "label": "Nhà cung cấp",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "workId",
+          "label": "Hạng mục công việc",
+          "type": "ref",
+          "required": false,
+          "source": "workitems"
+        },
+        {
+          "key": "design",
+          "label": "Số lượng theo thiết kế",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "ownerId",
+          "label": "Người phụ trách",
+          "type": "ref",
+          "required": false,
+          "source": "people"
+        },
+        {
+          "key": "unitOrg",
+          "label": "Đơn vị phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "issueDate",
+          "label": "Ngày phát sinh",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "issue",
+          "label": "Vướng mắc",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "solution",
+          "label": "Đề xuất / Phương án xử lý",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "resolution",
+          "label": "Tiến độ giải quyết",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "tasks": {
+      "label": "Kế hoạch và tiến độ thi công",
+      "help": "Theo dõi kế hoạch theo đợt, khối lượng giao và lũy kế báo cáo ngày.",
+      "icon": "calendar",
+      "add": "Thêm công việc",
+      "columns": [
+        "title",
+        "work",
+        "team",
+        "supervisor",
+        "assigned",
+        "weightShare",
+        "due",
+        "plan",
+        "actual",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên công việc",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "code",
+          "label": "Mã công việc",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "area",
+          "label": "Khu vực / Mũi thi công",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "predecessor",
+          "label": "Mã công việc trước",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Đội thi công / Phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "start",
+          "label": "Ngày bắt đầu",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn hoàn thành",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "weight",
+          "label": "Tỷ trọng",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "plan",
+          "label": "Kế hoạch kỳ này (%)",
+          "type": "percent",
+          "required": false
+        },
+        {
+          "key": "actual",
+          "label": "Hoàn thành thực tế (%)",
+          "type": "percent",
+          "required": false
+        },
+        {
+          "key": "done",
+          "label": "Ngày hoàn thành thực tế",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Chưa bắt đầu",
+            "Đang thực hiện",
+            "Tạm dừng",
+            "Hoàn tất"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Vướng mắc / Nhật ký thi công",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "workId",
+          "label": "Mã và tên hạng mục",
+          "type": "ref",
+          "required": false,
+          "source": "workitems"
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "teamId",
+          "label": "Đội trưởng thi công",
+          "type": "ref",
+          "required": false,
+          "source": "team"
+        },
+        {
+          "key": "supervisorId",
+          "label": "Giám sát thi công",
+          "type": "ref",
+          "required": false,
+          "source": "supervisor"
+        },
+        {
+          "key": "assigned",
+          "label": "Tổng khối lượng giao",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "issueDate",
+          "label": "Ngày phát sinh",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "issue",
+          "label": "Vướng mắc",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "solution",
+          "label": "Đề xuất / Phương án xử lý",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "resolution",
+          "label": "Tiến độ giải quyết",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "coord": {
+      "label": "Phối hợp & vướng mắc",
+      "help": "Ghi nhận yêu cầu, quyết định và cam kết xử lý giữa CĐT, tư vấn, ACT và các đơn vị liên quan.",
+      "icon": "users",
+      "add": "Thêm đầu việc phối hợp",
+      "columns": [
+        "title",
+        "partner",
+        "issueDate",
+        "priority",
+        "owner",
+        "due",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Nội dung cần phối hợp",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Loại",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Yêu cầu thông tin (RFI)",
+            "Họp / Quyết định",
+            "Mặt bằng",
+            "Vướng mắc kỹ thuật",
+            "Thay đổi / Phát sinh",
+            "Rủi ro",
+            "Phối hợp khác",
+            "Pháp lý và Hồ sơ",
+            "Nguồn lực",
+            "Thi công"
+          ]
+        },
+        {
+          "key": "partner",
+          "label": "Đơn vị / Đầu mối phối hợp",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người đầu mối ACT",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Bình thường",
+            "Cao",
+            "Khẩn"
+          ]
+        },
+        {
+          "key": "due",
+          "label": "Hạn xử lý",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Mở",
+            "Đang xử lý",
+            "Chờ xác nhận",
+            "Đã đóng"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Tiến độ giải quyết / Quyết định & Hành động tiếp theo",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết biên bản (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "issueDate",
+          "label": "Ngày phát sinh",
+          "type": "date",
+          "required": false
+        }
+      ]
+    },
+    "quality": {
+      "label": "Chất lượng & an toàn",
+      "help": "Quản lý kiểm tra, yêu cầu nghiệm thu, sai lỗi và hành động khắc phục tại công trường.",
+      "icon": "shield",
+      "add": "Thêm mục kiểm soát",
+      "columns": [
+        "title",
+        "kind",
+        "result",
+        "owner",
+        "due",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Hạng mục / Nội dung kiểm soát",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Loại kiểm soát",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Kiểm tra vật tư đầu vào",
+            "Kiểm tra thi công",
+            "Thí nghiệm / Kiểm định",
+            "Yêu cầu nghiệm thu (IR)",
+            "Sai lỗi chất lượng (NCR)",
+            "An toàn lao động (HSE)",
+            "Môi trường"
+          ]
+        },
+        {
+          "key": "criteria",
+          "label": "Tiêu chí / Tài liệu đối chiếu",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn kiểm tra / Khắc phục",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "result",
+          "label": "Kết quả",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chưa đánh giá",
+            "Đạt",
+            "Không đạt",
+            "Cần kiểm tra lại"
+          ]
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Mở",
+            "Đang xử lý",
+            "Chờ xác nhận",
+            "Đã đóng"
+          ]
+        },
+        {
+          "key": "link",
+          "label": "Liên kết minh chứng (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Sai lỗi / Hành động khắc phục",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "close": {
+      "label": "Hoàn công & quyết toán",
+      "help": "Quản lý hồ sơ nghiệm thu, hoàn công, bàn giao, quyết toán và nghĩa vụ bảo hành.",
+      "icon": "check",
+      "add": "Thêm mốc hồ sơ",
+      "columns": [
+        "title",
+        "kind",
+        "owner",
+        "amount",
+        "due",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên hồ sơ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Loại",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Xác nhận khối lượng",
+            "Nghiệm thu giai đoạn",
+            "Nghiệm thu bàn giao",
+            "Bản vẽ hoàn công",
+            "Hồ sơ bàn giao / Vận hành",
+            "Quyết toán",
+            "Bảo hành / Khoản giữ lại"
+          ]
+        },
+        {
+          "key": "ref",
+          "label": "Số hồ sơ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn xác nhận / phê duyệt",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chưa lập",
+            "Đang lập",
+            "Đã nộp",
+            "Cần bổ sung",
+            "Đã xác nhận"
+          ]
+        },
+        {
+          "key": "amount",
+          "label": "Giá trị đối chiếu trước VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hồ sơ (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "changes": {
+      "label": "Phát sinh hợp đồng",
+      "help": "",
+      "icon": "file",
+      "add": "Thêm phát sinh",
+      "columns": [
+        "title",
+        "owner",
+        "amount",
+        "due",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Nội dung phát sinh",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "ref",
+          "label": "Số phụ lục / Phiếu đề nghị",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "amount",
+          "label": "Điều chỉnh trước VAT (đồng)",
+          "type": "signed",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn phê duyệt",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Đề xuất",
+            "Đang thẩm định",
+            "Đã duyệt",
+            "Từ chối"
+          ]
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hồ sơ (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "revenue": {
+      "label": "Doanh thu ghi nhận",
+      "help": "",
+      "icon": "wallet",
+      "add": "Ghi nhận doanh thu",
+      "columns": [
+        "title",
+        "ref",
+        "due",
+        "amount",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Đợt ghi nhận",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "ref",
+          "label": "Biên bản nghiệm thu / Chứng từ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Ngày ghi nhận",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "amount",
+          "label": "Giá trị trước VAT (đồng)",
+          "type": "signed",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự kiến",
+            "Đã ghi nhận"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "cost": {
+      "label": "Chi phí",
+      "help": "",
+      "icon": "wallet",
+      "add": "Thêm chi phí",
+      "columns": [
+        "title",
+        "kind",
+        "committed",
+        "amount",
+        "due"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Khoản chi phí",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm chi phí",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Vật tư",
+            "Nhân công",
+            "Nhà thầu phụ",
+            "Phương tiện / Thiết bị",
+            "Kho bãi",
+            "Chi phí chung",
+            "Khác"
+          ]
+        },
+        {
+          "key": "ref",
+          "label": "Mã PO / Chứng từ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "committed",
+          "label": "Tổng cam kết trước VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "amount",
+          "label": "Đã phát sinh trước VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Ngày chứng từ",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "invoice": {
+      "label": "Hóa đơn & công nợ",
+      "help": "",
+      "icon": "file",
+      "add": "Thêm hóa đơn",
+      "columns": [
+        "title",
+        "date",
+        "due",
+        "gross",
+        "paid",
+        "balance",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Số hóa đơn / Đợt lập hóa đơn",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "ref",
+          "label": "Đợt nghiệm thu / Quyết toán",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "date",
+          "label": "Ngày xuất hóa đơn",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn thanh toán",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự kiến",
+            "Đã xuất",
+            "Đã hủy"
+          ]
+        },
+        {
+          "key": "amount",
+          "label": "Tiền trước VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "vat",
+          "label": "Tiền VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "paid",
+          "label": "Đã thu / Đã bù trừ gồm VAT (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "retained",
+          "label": "Khoản giữ lại trong số chưa thu (đồng)",
+          "type": "money",
+          "required": false
+        },
+        {
+          "key": "received",
+          "label": "Ngày thu / Bù trừ gần nhất",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hóa đơn (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Tham chiếu thu tiền / Bù trừ tạm ứng / Hạn thu khoản giữ lại",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "gates": {
+      "label": "Điều kiện chuyển giai đoạn",
+      "help": "",
+      "icon": "check",
+      "add": "Thêm điều kiện",
+      "columns": [
+        "title",
+        "owner",
+        "due",
+        "status",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Điều kiện",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "owner",
+          "label": "Người phụ trách",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn xử lý",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chưa đạt",
+            "Đạt",
+            "Không áp dụng"
+          ]
+        },
+        {
+          "key": "link",
+          "label": "Liên kết minh chứng (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Căn cứ xác nhận / Lý do không áp dụng",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "partners": {
+      "label": "Các bên tham gia",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm đơn vị tham gia",
+      "columns": [
+        "title",
+        "kind",
+        "parentId",
+        "owner",
+        "duty"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên pháp nhân",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Vai trò",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chủ đầu tư",
+            "Nhà thầu thi công hạ tầng viễn thông",
+            "Tư vấn thiết kế",
+            "Tư vấn giám sát",
+            "PMU / Nhà thầu chính",
+            "Cơ quan quản lý",
+            "Nhà cung cấp",
+            "Nhà thầu phụ",
+            "Khác"
+          ]
+        },
+        {
+          "key": "parentId",
+          "label": "Đơn vị phối hợp / cấp trên",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "owner",
+          "label": "Đầu mối",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "taxId",
+          "label": "Mã số ĐKKD / MST",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "contact",
+          "label": "Liên hệ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "duty",
+          "label": "Nhiệm vụ / Quan hệ phối hợp",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "departments": {
+      "label": "Bộ phận và tổ đội",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm bộ phận / tổ đội",
+      "columns": [
+        "title",
+        "kind",
+        "parentId",
+        "duty"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên bộ phận / tổ đội",
+          "type": "suggest",
+          "required": true,
+          "options": [
+            "Ban Giám đốc",
+            "Ban Điều hành Dự án",
+            "Bộ phận Đảm bảo",
+            "Bộ phận Điều hành thi công",
+            "Bộ phận Giám sát thi công",
+            "Bộ phận ATLĐ–VSMT–PCCN",
+            "Bộ phận Hoàn công quyết toán"
+          ]
+        },
+        {
+          "key": "kind",
+          "label": "Cấp tổ chức",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Ban Giám đốc",
+            "Ban Điều hành Dự án",
+            "Bộ phận",
+            "Tổ / Đội"
+          ]
+        },
+        {
+          "key": "parentId",
+          "label": "Bộ phận cấp trên",
+          "type": "ref",
+          "required": false,
+          "source": "departments"
+        },
+        {
+          "key": "duty",
+          "label": "Chức năng / Nhiệm vụ chính",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "people": {
+      "label": "Danh sách nhân sự dự án",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm vị trí / nhân sự",
+      "columns": [
+        "title",
+        "kind",
+        "parentId",
+        "unit",
+        "status",
+        "contact",
+        "duty"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên vị trí / Nhu cầu",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "fullName",
+          "label": "Họ tên nhân sự",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "kind",
+          "label": "Vai trò",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chỉ huy trưởng / QLDA",
+            "Phụ trách đảm bảo",
+            "Điều hành thi công",
+            "Đội trưởng thi công",
+            "Giám sát thi công",
+            "Phụ trách ATLĐ–VSMT–PCCN",
+            "Phụ trách hoàn công quyết toán",
+            "Vị trí khác"
+          ]
+        },
+        {
+          "key": "parentId",
+          "label": "Bộ phận / Tổ đội",
+          "type": "ref",
+          "required": false,
+          "source": "departments"
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "contact",
+          "label": "Thông tin liên hệ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Bố trí nhân sự",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Nhu cầu",
+            "Đã phân công"
+          ]
+        },
+        {
+          "key": "duty",
+          "label": "Nhiệm vụ cụ thể",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "resourceLog": {
+      "label": "Lộ trình và lần đảm bảo",
+      "help": "",
+      "icon": "calendar",
+      "add": "Thêm mốc đảm bảo",
+      "columns": [
+        "parentId",
+        "kind",
+        "date",
+        "quantity",
+        "notes"
+      ],
+      "fields": [
+        {
+          "key": "parentId",
+          "label": "Nguồn lực",
+          "type": "ref",
+          "required": true,
+          "source": "resources"
+        },
+        {
+          "key": "kind",
+          "label": "Loại mốc",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự kiến",
+            "Đã đảm bảo"
+          ]
+        },
+        {
+          "key": "date",
+          "label": "Ngày đảm bảo",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "quantity",
+          "label": "Số lượng bổ sung",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "norms": {
+      "label": "Định mức thi công bình quân ngày (08 tiếng)",
+      "help": "",
+      "icon": "calendar",
+      "add": "Thêm định mức",
+      "columns": [
+        "workId",
+        "kind",
+        "shift",
+        "unit",
+        "productivity"
+      ],
+      "fields": [
+        {
+          "key": "workId",
+          "label": "Mã và tên hạng mục",
+          "type": "ref",
+          "required": true,
+          "source": "workitems"
+        },
+        {
+          "key": "kind",
+          "label": "Điều kiện thi công",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Bình thường",
+            "Khó khăn",
+            "Đặc biệt"
+          ]
+        },
+        {
+          "key": "shift",
+          "label": "Thời gian thi công",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Ban ngày",
+            "Ban đêm"
+          ]
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "productivity",
+          "label": "Năng suất bình quân / ngày / đội",
+          "type": "quantity",
+          "required": true
+        }
+      ]
+    },
+    "conditions": {
+      "label": "Điều kiện thi công",
+      "help": "",
+      "icon": "check",
+      "add": "Thêm điều kiện thi công",
+      "columns": [
+        "title",
+        "workId",
+        "status",
+        "notes"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Điều kiện cần đảm bảo",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "workId",
+          "label": "Hạng mục áp dụng",
+          "type": "ref",
+          "required": false,
+          "source": "workitems"
+        },
+        {
+          "key": "status",
+          "label": "Tình trạng",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Đảm bảo hoàn toàn",
+            "Đảm bảo một phần",
+            "Chưa đảm bảo"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Mô tả",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "phases": {
+      "label": "Kế hoạch và tiến độ từng đợt",
+      "help": "",
+      "icon": "calendar",
+      "add": "Thêm đợt thi công",
+      "columns": [
+        "parentId",
+        "number",
+        "materialDate",
+        "start",
+        "due",
+        "quantity",
+        "status",
+        "latestReport",
+        "cumulative",
+        "actual",
+        "done"
+      ],
+      "fields": [
+        {
+          "key": "parentId",
+          "label": "Công việc",
+          "type": "ref",
+          "required": true,
+          "source": "tasks"
+        },
+        {
+          "key": "number",
+          "label": "Đợt",
+          "type": "suggest",
+          "required": true,
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ]
+        },
+        {
+          "key": "materialDate",
+          "label": "Ngày đảm bảo vật tư",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "siteDate",
+          "label": "Ngày đảm bảo mặt bằng",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "quantity",
+          "label": "Khối lượng giao đợt",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "start",
+          "label": "Ngày bắt đầu",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "due",
+          "label": "Hạn hoàn thành",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chưa bắt đầu",
+            "Đang thi công",
+            "Tạm dừng",
+            "Hoàn thành"
+          ]
+        },
+        {
+          "key": "done",
+          "label": "Ngày hoàn thành thực tế",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Điều kiện đảm bảo / Ghi chú",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "issueDate",
+          "label": "Ngày phát sinh",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "issue",
+          "label": "Vướng mắc",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "solution",
+          "label": "Đề xuất / Phương án xử lý",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "resolution",
+          "label": "Tiến độ giải quyết",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "reports": {
+      "label": "Báo cáo ngày",
+      "help": "",
+      "icon": "file",
+      "add": "Thêm báo cáo ngày",
+      "columns": [
+        "parentId",
+        "date",
+        "quantity",
+        "cumulative",
+        "actual",
+        "notes"
+      ],
+      "fields": [
+        {
+          "key": "parentId",
+          "label": "Đợt thi công",
+          "type": "ref",
+          "required": true,
+          "source": "phases"
+        },
+        {
+          "key": "date",
+          "label": "Ngày báo cáo",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "quantity",
+          "label": "Kết quả ngày",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "materials": {
+      "label": "Danh mục vật tư",
+      "help": "",
+      "icon": "box",
+      "add": "Thêm vật tư",
+      "columns": [
+        "code",
+        "title",
+        "unit",
+        "provider",
+        "kind",
+        "brand",
+        "origin",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "code",
+          "label": "Mã vật tư",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Tên vật tư",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "provider",
+          "label": "Đơn vị đảm bảo",
+          "type": "select",
+          "required": true,
+          "options": [
+            "CĐT",
+            "ACT"
+          ]
+        },
+        {
+          "key": "kind",
+          "label": "Loại",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Vật tư chính",
+            "Vật tư phụ"
+          ]
+        },
+        {
+          "key": "criteria",
+          "label": "Tiêu chuẩn kỹ thuật",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết tài liệu kỹ thuật",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "brand",
+          "label": "Hãng khuyến nghị hoặc tương đương",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "origin",
+          "label": "Xuất xứ",
+          "type": "suggest",
+          "required": false,
+          "options": [
+            "Việt Nam",
+            "Trung Quốc",
+            "Nhật Bản",
+            "Hàn Quốc",
+            "Đài Loan",
+            "Hoa Kỳ",
+            "Đức",
+            "Pháp",
+            "Anh",
+            "Ý",
+            "Phần Lan",
+            "Thụy Điển",
+            "Singapore",
+            "Malaysia",
+            "Thái Lan",
+            "Indonesia",
+            "Ấn Độ",
+            "Mexico"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "equipment": {
+      "label": "Phương tiện và thiết bị thi công",
+      "help": "",
+      "icon": "box",
+      "add": "Thêm phương tiện / thiết bị",
+      "columns": [
+        "code",
+        "title",
+        "kind",
+        "unit",
+        "brand",
+        "origin",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "code",
+          "label": "Mã phương tiện / thiết bị",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Tên phương tiện / thiết bị",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Loại",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Phương tiện",
+            "Thiết bị thi công"
+          ]
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "criteria",
+          "label": "Tiêu chuẩn kỹ thuật",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết tài liệu kỹ thuật",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "brand",
+          "label": "Hãng khuyến nghị hoặc tương đương",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "origin",
+          "label": "Xuất xứ",
+          "type": "suggest",
+          "required": false,
+          "options": [
+            "Việt Nam",
+            "Trung Quốc",
+            "Nhật Bản",
+            "Hàn Quốc",
+            "Đài Loan",
+            "Hoa Kỳ",
+            "Đức",
+            "Pháp",
+            "Anh",
+            "Ý",
+            "Phần Lan",
+            "Thụy Điển",
+            "Singapore",
+            "Malaysia",
+            "Thái Lan",
+            "Indonesia",
+            "Ấn Độ",
+            "Mexico"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "protective": {
+      "label": "Danh mục bảo hộ lao động",
+      "help": "",
+      "icon": "shield",
+      "add": "Thêm bảo hộ",
+      "columns": [
+        "code",
+        "title",
+        "unit",
+        "brand",
+        "origin",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "code",
+          "label": "Mã bảo hộ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Tên bảo hộ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "criteria",
+          "label": "Tiêu chuẩn kỹ thuật",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết tài liệu kỹ thuật",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "brand",
+          "label": "Hãng khuyến nghị hoặc tương đương",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "origin",
+          "label": "Xuất xứ",
+          "type": "suggest",
+          "required": false,
+          "options": [
+            "Việt Nam",
+            "Trung Quốc",
+            "Nhật Bản",
+            "Hàn Quốc",
+            "Đài Loan",
+            "Hoa Kỳ",
+            "Đức",
+            "Pháp",
+            "Anh",
+            "Ý",
+            "Phần Lan",
+            "Thụy Điển",
+            "Singapore",
+            "Malaysia",
+            "Thái Lan",
+            "Indonesia",
+            "Ấn Độ",
+            "Mexico"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "vendors": {
+      "label": "Nhà thầu phụ và nhà cung cấp",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm nhà thầu / nhà cung cấp",
+      "columns": [
+        "code",
+        "title",
+        "kind",
+        "taxId",
+        "contact",
+        "duty"
+      ],
+      "fields": [
+        {
+          "key": "code",
+          "label": "Mã đối tác",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Tên doanh nghiệp",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Nhà thầu phụ",
+            "Nhà cung cấp",
+            "Cả hai"
+          ]
+        },
+        {
+          "key": "taxId",
+          "label": "Mã số ĐKKD / MST",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "owner",
+          "label": "Đầu mối",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "contact",
+          "label": "Thông tin liên hệ",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "duty",
+          "label": "Phạm vi cung cấp / Thi công",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "workitems": {
+      "label": "Hạng mục công việc",
+      "help": "",
+      "icon": "folder",
+      "add": "Thêm hạng mục",
+      "columns": [
+        "code",
+        "title",
+        "parentId",
+        "unit",
+        "quantity"
+      ],
+      "fields": [
+        {
+          "key": "code",
+          "label": "Mã hạng mục",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Tên hạng mục công việc",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "parentId",
+          "label": "Hạng mục cha",
+          "type": "ref",
+          "required": false,
+          "source": "workitems"
+        },
+        {
+          "key": "unit",
+          "label": "Đơn vị tính",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "quantity",
+          "label": "Tổng khối lượng của hạng mục",
+          "type": "quantity",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "terms": {
+      "label": "Điều khoản chính",
+      "help": "",
+      "icon": "file",
+      "add": "Thêm điều khoản",
+      "columns": [
+        "title",
+        "kind",
+        "milestone",
+        "ref",
+        "notes",
+        "link"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên điều khoản",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm điều khoản",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Tạm ứng và thanh quyết toán",
+            "Bảo lãnh và bảo hành",
+            "Thời gian thực hiện",
+            "Hiệu lực, chấm dứt và thanh lý trước hạn",
+            "KPI & SLA",
+            "Khác"
+          ]
+        },
+        {
+          "key": "milestone",
+          "label": "Mốc thời gian thực hiện",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Đảm bảo vật tư",
+            "Đảm bảo mặt bằng",
+            "Bắt đầu thi công",
+            "Hoàn thành",
+            "Nghiệm thu sơ bộ",
+            "Nghiệm thu chính thức",
+            "Bàn giao tài sản",
+            "Hoàn công quyết toán"
+          ]
+        },
+        {
+          "key": "ref",
+          "label": "Điều / Khoản",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Tóm tắt điều khoản",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hợp đồng / Phụ lục",
+          "type": "url",
+          "required": false
+        }
+      ]
+    },
+    "raci": {
+      "label": "Phân công nhiệm vụ RACI",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm nhóm nhiệm vụ",
+      "columns": [
+        "title",
+        "kind",
+        "rUnit",
+        "aUnit",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Nhiệm vụ / Phạm vi đầu ra",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm nghiệp vụ",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Xúc tiến & phát triển khách hàng",
+            "Dự thầu & tư cách pháp lý",
+            "Hợp đồng với CĐT & phân giao nội bộ",
+            "Thiết kế & giải pháp kỹ thuật",
+            "Kế hoạch, ngân sách & nguồn vốn",
+            "Mua sắm, vật tư & nhà thầu phụ",
+            "Nhân lực & tổ chức thi công",
+            "Chất lượng, an toàn & nghiệm thu",
+            "Hoàn công, bàn giao & bảo hành",
+            "Hóa đơn, thanh toán & công nợ",
+            "Doanh thu, chi phí & đối soát nội bộ",
+            "Báo cáo kết quả & phân bổ chỉ tiêu"
+          ]
+        },
+        {
+          "key": "rUnit",
+          "label": "R — Đơn vị chủ trì thực hiện",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "rOthers",
+          "label": "R — Các đơn vị cùng thực hiện (ghi rõ phần việc)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "aUnit",
+          "label": "A — Một đơn vị chịu trách nhiệm cuối cùng",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "cUnits",
+          "label": "C — Đơn vị cần tham vấn",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "iUnits",
+          "label": "I — Đơn vị cần được thông báo",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "ownerId",
+          "label": "Đầu mối phối hợp",
+          "type": "ref",
+          "required": false,
+          "source": "people"
+        },
+        {
+          "key": "output",
+          "label": "Đầu ra / Tiêu chí hoàn thành",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "handoff",
+          "label": "Cơ chế phối hợp / Điểm bàn giao",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "escalation",
+          "label": "Thẩm quyền xử lý / Cấp giải quyết khi vướng mắc",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "due",
+          "label": "Hạn đầu ra",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "docId",
+          "label": "Căn cứ hồ sơ / phân công",
+          "type": "ref",
+          "required": false,
+          "source": "docs"
+        },
+        {
+          "key": "link",
+          "label": "Liên kết căn cứ bổ sung",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự thảo",
+            "Chờ xác nhận",
+            "Đã xác nhận"
+          ]
+        },
+        {
+          "key": "owner",
+          "label": "Người xác nhận",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "confirmed",
+          "label": "Ngày xác nhận",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "raciFlow": {
+      "label": "Luồng hồ sơ & chứng từ",
+      "help": "",
+      "icon": "file",
+      "add": "Thêm luồng hồ sơ",
+      "columns": [
+        "title",
+        "raciId",
+        "fromUnit",
+        "checkUnit",
+        "signUnit",
+        "toUnit",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên luồng / Bộ hồ sơ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "raciId",
+          "label": "Nhiệm vụ RACI liên quan",
+          "type": "ref",
+          "required": false,
+          "source": "raci"
+        },
+        {
+          "key": "kind",
+          "label": "Nhóm chứng từ",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Hồ sơ thầu",
+            "Hợp đồng CĐT",
+            "Thỏa thuận / Hợp đồng nội bộ",
+            "Mua sắm / Chi phí",
+            "Nghiệm thu / Bàn giao",
+            "Hóa đơn / Thanh toán",
+            "Đối soát / Ghi nhận kết quả",
+            "Khác"
+          ]
+        },
+        {
+          "key": "fromUnit",
+          "label": "Đơn vị lập / gửi",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "checkUnit",
+          "label": "Đơn vị kiểm tra",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "signUnit",
+          "label": "Đơn vị ký / phát hành",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "toUnit",
+          "label": "Đơn vị nhận / lưu",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "externalParty",
+          "label": "Bên nhận ngoài ACT / CĐT (nếu có)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "signer",
+          "label": "Người ký / Căn cứ ủy quyền",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "documents",
+          "label": "Thành phần hồ sơ & điều kiện chuyển bước",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "sla",
+          "label": "Thời hạn xử lý / phản hồi",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "returnRule",
+          "label": "Xử lý hồ sơ thiếu / trả lại / leo thang",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "docId",
+          "label": "Hồ sơ pháp lý liên quan",
+          "type": "ref",
+          "required": false,
+          "source": "docs"
+        },
+        {
+          "key": "link",
+          "label": "Liên kết hồ sơ (http/https)",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự thảo",
+            "Chờ xác nhận",
+            "Đã xác nhận"
+          ]
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "raciResult": {
+      "label": "Vai trò pháp lý & ghi nhận kết quả",
+      "help": "",
+      "icon": "wallet",
+      "add": "Thêm cơ chế theo đơn vị",
+      "columns": [
+        "title",
+        "unitId",
+        "legalRole",
+        "revenueUnit",
+        "costUnit",
+        "basis",
+        "status"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên cơ chế / Phạm vi phân giao",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "unitId",
+          "label": "Đơn vị được phân giao",
+          "type": "ref",
+          "required": true,
+          "source": "partners"
+        },
+        {
+          "key": "raciId",
+          "label": "Nhiệm vụ RACI liên quan",
+          "type": "ref",
+          "required": false,
+          "source": "raci"
+        },
+        {
+          "key": "legalRole",
+          "label": "Vai trò theo hồ sơ thầu / hợp đồng",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Nhà thầu ký với CĐT",
+            "Thành viên liên danh",
+            "Nhà thầu phụ",
+            "Đơn vị cung cấp nội bộ",
+            "Đơn vị điều phối / hỗ trợ",
+            "Chưa xác minh"
+          ]
+        },
+        {
+          "key": "contractUnit",
+          "label": "Pháp nhân ký hợp đồng với CĐT",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "invoiceUnit",
+          "label": "Pháp nhân xuất hóa đơn cho CĐT",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "revenueUnit",
+          "label": "Đơn vị ghi nhận doanh thu kế toán",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "costUnit",
+          "label": "Đơn vị tập hợp / ghi nhận chi phí",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "scope",
+          "label": "Phạm vi công việc & trách nhiệm chi phí",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "internalContract",
+          "label": "Cơ chế giao dịch nội bộ / Bên mua, bên bán / Chứng từ",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "recognition",
+          "label": "Điều kiện và kỳ ghi nhận doanh thu, chi phí đã được xác nhận",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "pool",
+          "label": "Mã nhóm chỉ tiêu quản trị (cùng mã để kiểm tra tỷ trọng)",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "period",
+          "label": "Kỳ đánh giá",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "metric",
+          "label": "Tên chỉ tiêu kết quả",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "basis",
+          "label": "Cơ sở tính, công thức và nguồn số liệu",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "share",
+          "label": "Tỷ trọng phân bổ chỉ tiêu quản trị (%)",
+          "type": "moneyOptional",
+          "required": false
+        },
+        {
+          "key": "elimination",
+          "label": "Nguyên tắc loại trừ trùng / Đối soát nội bộ",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "docId",
+          "label": "Căn cứ hợp đồng / quyết định phân giao",
+          "type": "ref",
+          "required": false,
+          "source": "docs"
+        },
+        {
+          "key": "link",
+          "label": "Liên kết căn cứ bổ sung",
+          "type": "url",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Dự thảo",
+            "Chờ xác nhận",
+            "Đã xác nhận"
+          ]
+        },
+        {
+          "key": "owner",
+          "label": "Người xác nhận",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "confirmed",
+          "label": "Ngày xác nhận",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "diagramNode": {
+      "label": "Các khối trên sơ đồ",
+      "help": "",
+      "icon": "users",
+      "add": "Thêm khối / phân khu",
+      "columns": [
+        "title",
+        "diagram",
+        "kind",
+        "color"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Tên khối / Tiêu đề thay thế",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "diagram",
+          "label": "Sơ đồ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Mối quan hệ",
+            "Tổ chức quản lý"
+          ]
+        },
+        {
+          "key": "kind",
+          "label": "Loại khối",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Đơn vị / Bộ phận",
+            "Phân khu"
+          ]
+        },
+        {
+          "key": "color",
+          "label": "Màu sắc",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Xanh",
+            "Cam",
+            "Lục",
+            "Vàng",
+            "Đỏ",
+            "Xám"
+          ]
+        },
+        {
+          "key": "body",
+          "label": "Nội dung / Chức năng (để trống để lấy từ liên kết)",
+          "type": "textarea",
+          "required": false
+        },
+        {
+          "key": "partnerId",
+          "label": "Liên kết đơn vị tham gia",
+          "type": "ref",
+          "required": false,
+          "source": "partners"
+        },
+        {
+          "key": "departmentId",
+          "label": "Liên kết bộ phận",
+          "type": "ref",
+          "required": false,
+          "source": "departments"
+        },
+        {
+          "key": "personId",
+          "label": "Liên kết nhân sự",
+          "type": "ref",
+          "required": false,
+          "source": "people"
+        },
+        {
+          "key": "useSource",
+          "label": "Tiêu đề hiển thị",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Tên khối đã nhập",
+            "Tên từ dữ liệu liên kết"
+          ]
+        },
+        {
+          "key": "x",
+          "label": "Vị trí ngang X (0–2400)",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "y",
+          "label": "Vị trí dọc Y (0–2400)",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "width",
+          "label": "Chiều rộng (180–1500)",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "height",
+          "label": "Chiều cao (80–1800)",
+          "type": "quantity",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú nguồn / tình trạng xác minh",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    },
+    "diagramEdge": {
+      "label": "Các đường nối trên sơ đồ",
+      "help": "",
+      "icon": "trend",
+      "add": "Thêm đường nối",
+      "columns": [
+        "title",
+        "diagram",
+        "fromNode",
+        "toNode",
+        "relation"
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Nhãn quan hệ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "diagram",
+          "label": "Sơ đồ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Mối quan hệ",
+            "Tổ chức quản lý"
+          ]
+        },
+        {
+          "key": "fromNode",
+          "label": "Từ khối",
+          "type": "ref",
+          "required": true,
+          "source": "diagramNode"
+        },
+        {
+          "key": "toNode",
+          "label": "Đến khối",
+          "type": "ref",
+          "required": true,
+          "source": "diagramNode"
+        },
+        {
+          "key": "relation",
+          "label": "Loại quan hệ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Chỉ đạo / Báo cáo",
+            "Hợp đồng",
+            "Phối hợp",
+            "Hỗ trợ / Giám sát",
+            "Khác"
+          ]
+        },
+        {
+          "key": "lineStyle",
+          "label": "Kiểu nét",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Liền",
+            "Đứt"
+          ]
+        },
+        {
+          "key": "direction",
+          "label": "Hướng mũi tên",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Một chiều",
+            "Hai chiều",
+            "Không mũi tên"
+          ]
+        },
+        {
+          "key": "route",
+          "label": "Dạng đường",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Thẳng",
+            "Gấp khúc"
+          ]
+        },
+        {
+          "key": "fromPort",
+          "label": "Điểm nối đầu",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Trên",
+            "Dưới",
+            "Trái",
+            "Phải"
+          ]
+        },
+        {
+          "key": "toPort",
+          "label": "Điểm nối cuối",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Trên",
+            "Dưới",
+            "Trái",
+            "Phải"
+          ]
+        },
+        {
+          "key": "labelDx",
+          "label": "Dịch nhãn ngang",
+          "type": "signed",
+          "required": false
+        },
+        {
+          "key": "labelDy",
+          "label": "Dịch nhãn dọc",
+          "type": "signed",
+          "required": false
+        },
+        {
+          "key": "notes",
+          "label": "Ghi chú",
+          "type": "textarea",
+          "required": false
+        }
+      ]
+    }
+  },
+  "registerOrder": [
+    "docs",
+    "resources",
+    "tasks",
+    "coord",
+    "quality",
+    "close",
+    "changes",
+    "revenue",
+    "cost",
+    "invoice",
+    "gates",
+    "partners",
+    "departments",
+    "people",
+    "resourceLog",
+    "norms",
+    "conditions",
+    "phases",
+    "reports",
+    "materials",
+    "equipment",
+    "protective",
+    "vendors",
+    "workitems",
+    "terms",
+    "raci",
+    "raciFlow",
+    "raciResult",
+    "diagramNode",
+    "diagramEdge"
+  ],
+  "editRequired": {
+    "project": [
+      "mainWork",
+      "leadUnit",
+      "province",
+      "contractStatus",
+      "startStatus",
+      "dueStatus"
+    ],
+    "resources": [
+      "unit",
+      "needed",
+      "ownerId"
+    ],
+    "tasks": [
+      "workId",
+      "code",
+      "teamId",
+      "supervisorId",
+      "assigned"
+    ]
+  },
+  "featureLabels": {
+    "milestone": "Mốc thực hiện",
+    "issueDate": "Ngày phát sinh",
+    "submitted": "Ngày nộp",
+    "effective": "Có hiệu lực",
+    "expiry": "Hết hiệu lực",
+    "design": "Theo thiết kế",
+    "work": "Hạng mục",
+    "workId": "Hạng mục",
+    "team": "Đội trưởng",
+    "supervisor": "Giám sát",
+    "assigned": "Khối lượng giao",
+    "weightShare": "Tỷ trọng hạng mục",
+    "parentId": "Liên kết / Cấp trên",
+    "duty": "Nhiệm vụ",
+    "unit": "Đơn vị / ĐVT",
+    "contact": "Liên hệ",
+    "quantity": "Khối lượng / Số lượng",
+    "notes": "Nội dung",
+    "shift": "Ca thi công",
+    "productivity": "Năng suất / ngày / đội",
+    "number": "Đợt",
+    "materialDate": "Đảm bảo vật tư",
+    "latestReport": "Ngày báo cáo",
+    "cumulative": "Kết quả lũy kế",
+    "done": "Hoàn thành thực tế",
+    "provider": "Đơn vị đảm bảo",
+    "brand": "Hãng",
+    "origin": "Xuất xứ",
+    "code": "Mã",
+    "taxId": "ĐKKD / MST",
+    "rUnit": "R · Thực hiện",
+    "aUnit": "A · Chịu trách nhiệm",
+    "raciId": "Nhiệm vụ RACI",
+    "fromUnit": "Lập / Gửi",
+    "checkUnit": "Kiểm tra",
+    "signUnit": "Ký / Phát hành",
+    "toUnit": "Nhận / Lưu",
+    "unitId": "Đơn vị",
+    "legalRole": "Vai trò pháp lý",
+    "revenueUnit": "Doanh thu kế toán",
+    "costUnit": "Chi phí",
+    "basis": "Cơ chế chỉ tiêu",
+    "diagram": "Sơ đồ",
+    "color": "Màu",
+    "fromNode": "Từ khối",
+    "toNode": "Đến khối",
+    "relation": "Quan hệ"
+  },
+  "columnLabels": {
+    "title": "Nội dung",
+    "kind": "Nhóm",
+    "owner": "Phụ trách",
+    "start": "Bắt đầu",
+    "due": "Hạn xử lý",
+    "date": "Ngày xuất",
+    "status": "Trạng thái",
+    "link": "Hồ sơ",
+    "needed": "Cần",
+    "ready": "Sẵn sàng",
+    "gap": "Còn thiếu",
+    "plan": "Kế hoạch",
+    "actual": "Thực tế",
+    "variance": "Lệch KH",
+    "partner": "Đơn vị phối hợp",
+    "priority": "Ưu tiên",
+    "result": "Kết quả",
+    "amount": "Trước VAT",
+    "ref": "Chứng từ",
+    "committed": "Cam kết",
+    "gross": "Gồm VAT",
+    "paid": "Thu / Bù trừ",
+    "balance": "Phải thu"
+  },
+  "issueTypes": {
+    "docs": "Pháp lý và Hồ sơ",
+    "resources": "Nguồn lực",
+    "tasks": "Thi công",
+    "phases": "Thi công"
+  },
+  "virtualKeys": [
+    "date",
+    "issueDate",
+    "materialDate",
+    "latestReport",
+    "done",
+    "submitted",
+    "effective",
+    "expiry"
+  ],
+  "bidKeys": [
+    "bidMethod",
+    "bidChannel",
+    "directMode",
+    "bidScenario",
+    "bidStep",
+    "bidDate",
+    "bidDateBasis",
+    "approvalDate",
+    "bidOverrides"
+  ],
+  "catalogTypes": [
+    "materials",
+    "equipment",
+    "protective",
+    "vendors",
+    "workitems",
+    "terms"
+  ],
+  "financeTypes": [
+    "changes",
+    "revenue",
+    "cost",
+    "invoice"
+  ],
+  "projectTabs": [
+    "summary",
+    "docs",
+    "raci",
+    "organization",
+    "resources",
+    "tasks",
+    "coord",
+    "catalogs",
+    "quality",
+    "close",
+    "finance"
+  ],
+  "importParents": {
+    "workitems": "Mã hạng mục cha"
+  },
+  "groups": [
+    [
+      "Điều hành",
+      [
+        [
+          "home",
+          "Tổng quan",
+          "grid"
+        ],
+        [
+          "projects",
+          "Danh mục gói thầu",
+          "folder"
+        ]
+      ]
+    ],
+    [
+      "Nghiệp vụ",
+      [
+        [
+          "docs",
+          "Pháp lý & hồ sơ",
+          "file"
+        ],
+        [
+          "raci",
+          "Phân công nhiệm vụ RACI",
+          "users"
+        ],
+        [
+          "organization",
+          "Sơ đồ tổ chức dự án",
+          "users"
+        ],
+        [
+          "resources",
+          "Nguồn lực",
+          "box"
+        ],
+        [
+          "tasks",
+          "Kế hoạch và tiến độ thi công",
+          "calendar"
+        ],
+        [
+          "coord",
+          "Phối hợp & vướng mắc",
+          "users"
+        ],
+        [
+          "catalogs",
+          "Danh mục & điều khoản",
+          "folder"
+        ],
+        [
+          "quality",
+          "Chất lượng & an toàn",
+          "shield"
+        ],
+        [
+          "close",
+          "Hoàn công & quyết toán",
+          "check"
+        ],
+        [
+          "finance",
+          "P&L & công nợ",
+          "wallet"
+        ]
+      ]
+    ],
+    [
+      "Hệ thống",
+      [
+        [
+          "history",
+          "Nhật ký thay đổi",
+          "history"
+        ]
+      ]
+    ]
+  ],
+  "constants": {
+    "stages": [
+      "Pháp lý & hợp đồng",
+      "Chuẩn bị thi công",
+      "Thi công",
+      "Nghiệm thu",
+      "Hoàn công & quyết toán",
+      "Hóa đơn & thu tiền",
+      "Đã đóng"
+    ],
+    "gateTemplates": [
+      [
+        "Hợp đồng và phụ lục được xác nhận",
+        "Thiết kế, phạm vi và hồ sơ pháp lý áp dụng được rà soát",
+        "Bảo lãnh, bảo hiểm và điều kiện khởi công theo hồ sơ gói thầu"
+      ],
+      [
+        "Mặt bằng và đầu mối phối hợp được bàn giao",
+        "Biện pháp thi công, kế hoạch chất lượng và an toàn được duyệt",
+        "Vật tư, nhân lực, phương tiện, thiết bị và kho bãi sẵn sàng"
+      ],
+      [
+        "Các hạng mục thi công đạt mốc bàn giao",
+        "Các vấn đề tiến độ, chất lượng và an toàn trọng yếu được xử lý"
+      ],
+      [
+        "Biên bản nghiệm thu và bảng xác nhận khối lượng đầy đủ",
+        "Danh sách tồn tại được xử lý hoặc có thỏa thuận bàn giao"
+      ],
+      [
+        "Bản vẽ hoàn công và hồ sơ bàn giao đã nộp",
+        "Quyết toán và phát sinh được xác nhận",
+        "Trách nhiệm bảo hành và khoản giữ lại được ghi nhận"
+      ],
+      [
+        "Hóa đơn theo hồ sơ đã được đối chiếu",
+        "Công nợ, tạm ứng và khoản giữ lại đã đối chiếu hoặc có kế hoạch theo dõi"
+      ]
+    ],
+    "lifecycle": [
+      "Chưa thực hiện",
+      "Đang xử lý",
+      "Chờ xác nhận",
+      "Hoàn tất"
+    ],
+    "issueStates": [
+      "Mở",
+      "Đang xử lý",
+      "Chờ xác nhận",
+      "Đã đóng"
+    ],
+    "noInfo": "Chưa có thông tin",
+    "priceStates": [
+      "Chưa có thông tin",
+      "Dự kiến",
+      "Chính thức"
+    ],
+    "actUnits": [
+      "ACT Holding",
+      "ACT Telecom",
+      "ACT Service",
+      "ACT IDS",
+      "ACT NET",
+      "ACT Energy",
+      "ACT Solution",
+      "ACT Hightech",
+      "SDT",
+      "ACT Group",
+      "ACT Miền Nam"
+    ],
+    "provinces": [
+      "An Giang",
+      "Bắc Ninh",
+      "Cà Mau",
+      "Cần Thơ",
+      "Cao Bằng",
+      "Đà Nẵng",
+      "Đắk Lắk",
+      "Điện Biên",
+      "Đồng Nai",
+      "Đồng Tháp",
+      "Gia Lai",
+      "Hà Nội",
+      "Hà Tĩnh",
+      "Hải Phòng",
+      "Hưng Yên",
+      "Huế",
+      "Khánh Hòa",
+      "Lai Châu",
+      "Lâm Đồng",
+      "Lạng Sơn",
+      "Lào Cai",
+      "Nghệ An",
+      "Ninh Bình",
+      "Phú Thọ",
+      "Quảng Ngãi",
+      "Quảng Ninh",
+      "Quảng Trị",
+      "Sơn La",
+      "Tây Ninh",
+      "Thái Nguyên",
+      "Thanh Hóa",
+      "TP.HCM",
+      "Tuyên Quang",
+      "Vĩnh Long"
+    ],
+    "bidMethods": [
+      "Chỉ định",
+      "Chào hàng cạnh tranh",
+      "Đấu thầu hạn chế",
+      "Đấu thầu rộng rãi"
+    ],
+    "bidSteps": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "partnerRoles": [
+      "Chủ đầu tư",
+      "Nhà thầu thi công hạ tầng viễn thông",
+      "Tư vấn thiết kế",
+      "Tư vấn giám sát",
+      "PMU / Nhà thầu chính",
+      "Cơ quan quản lý",
+      "Nhà cung cấp",
+      "Nhà thầu phụ",
+      "Khác"
+    ],
+    "departmentNames": [
+      "Ban Giám đốc",
+      "Ban Điều hành Dự án",
+      "Bộ phận Đảm bảo",
+      "Bộ phận Điều hành thi công",
+      "Bộ phận Giám sát thi công",
+      "Bộ phận ATLĐ–VSMT–PCCN",
+      "Bộ phận Hoàn công quyết toán"
+    ],
+    "personRoles": [
+      "Chỉ huy trưởng / QLDA",
+      "Phụ trách đảm bảo",
+      "Điều hành thi công",
+      "Đội trưởng thi công",
+      "Giám sát thi công",
+      "Phụ trách ATLĐ–VSMT–PCCN",
+      "Phụ trách hoàn công quyết toán",
+      "Vị trí khác"
+    ],
+    "phaseStates": [
+      "Chưa bắt đầu",
+      "Đang thi công",
+      "Tạm dừng",
+      "Hoàn thành"
+    ],
+    "countryNames": [
+      "Việt Nam",
+      "Trung Quốc",
+      "Nhật Bản",
+      "Hàn Quốc",
+      "Đài Loan",
+      "Hoa Kỳ",
+      "Đức",
+      "Pháp",
+      "Anh",
+      "Ý",
+      "Phần Lan",
+      "Thụy Điển",
+      "Singapore",
+      "Malaysia",
+      "Thái Lan",
+      "Indonesia",
+      "Ấn Độ",
+      "Mexico"
+    ],
+    "termMilestones": [
+      "Đảm bảo vật tư",
+      "Đảm bảo mặt bằng",
+      "Bắt đầu thi công",
+      "Hoàn thành",
+      "Nghiệm thu sơ bộ",
+      "Nghiệm thu chính thức",
+      "Bàn giao tài sản",
+      "Hoàn công quyết toán"
+    ],
+    "termKinds": [
+      "Tạm ứng và thanh quyết toán",
+      "Bảo lãnh và bảo hành",
+      "Thời gian thực hiện",
+      "Hiệu lực, chấm dứt và thanh lý trước hạn",
+      "KPI & SLA",
+      "Khác"
+    ],
+    "raciGroups": [
+      "Xúc tiến & phát triển khách hàng",
+      "Dự thầu & tư cách pháp lý",
+      "Hợp đồng với CĐT & phân giao nội bộ",
+      "Thiết kế & giải pháp kỹ thuật",
+      "Kế hoạch, ngân sách & nguồn vốn",
+      "Mua sắm, vật tư & nhà thầu phụ",
+      "Nhân lực & tổ chức thi công",
+      "Chất lượng, an toàn & nghiệm thu",
+      "Hoàn công, bàn giao & bảo hành",
+      "Hóa đơn, thanh toán & công nợ",
+      "Doanh thu, chi phí & đối soát nội bộ",
+      "Báo cáo kết quả & phân bổ chỉ tiêu"
+    ],
+    "diagramKinds": [
+      "Mối quan hệ",
+      "Tổ chức quản lý"
+    ],
+    "diagramColors": {
+      "Xanh": "#17618e",
+      "Cam": "#e77218",
+      "Lục": "#44886b",
+      "Vàng": "#b98c1d",
+      "Đỏ": "#c73343",
+      "Xám": "#58677a"
+    },
+    "resourceStates": [
+      "Chưa đảm bảo",
+      "Đã đảm bảo một phần",
+      "Đã đảm bảo toàn bộ"
+    ]
+  },
+  "bidTimeline": [
+    {
+      "n": 1,
+      "label": "Xây dựng và trình phê duyệt Tờ trình chủ trương: phạm vi công việc, loại gói thầu, nguồn vốn",
+      "days": [
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "n": 2,
+      "label": "Xem xét, phê duyệt chủ trương nội bộ",
+      "days": [
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "n": 3,
+      "label": "Khảo sát, lập thiết kế, khối lượng và dự toán; hoàn thiện hồ sơ dự án liên quan",
+      "days": [
+        7,
+        15,
+        7,
+        15,
+        7,
+        15,
+        7,
+        15,
+        7,
+        15
+      ]
+    },
+    {
+      "n": 4,
+      "label": "Thẩm tra/thẩm định, phê duyệt thiết kế và dự toán theo yêu cầu",
+      "days": [
+        3,
+        7,
+        3,
+        7,
+        3,
+        7,
+        3,
+        7,
+        3,
+        7
+      ]
+    },
+    {
+      "n": 5,
+      "label": "Lập kế hoạch lựa chọn nhà thầu, xác định hình thức và phương thức",
+      "days": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 6,
+      "label": "Thẩm định theo yêu cầu và phê duyệt kế hoạch lựa chọn nhà thầu",
+      "days": [
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "n": 7,
+      "label": "Công khai kế hoạch lựa chọn nhà thầu",
+      "days": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 8,
+      "label": "Lập danh sách nhà thầu được mời / xây dựng, phê duyệt quy trình đặc biệt",
+      "days": [
+        0,
+        0,
+        2,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 9,
+      "label": "Lập HSMT / HSYC / dự thảo hợp đồng / phương án tự thực hiện",
+      "days": [
+        3,
+        5,
+        3,
+        5,
+        2,
+        3,
+        2,
+        4,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 10,
+      "label": "Thẩm định HSMT/HSYC nếu chủ đầu tư yêu cầu",
+      "days": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 11,
+      "label": "Phê duyệt HSMT/HSYC; xử lý hồ sơ chuẩn bị tương ứng",
+      "days": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 12,
+      "label": "Đăng thông báo, phát hành hồ sơ / gửi dự thảo hợp đồng",
+      "days": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 13,
+      "label": "Nhà thầu chuẩn bị và nộp HSDT/HSĐX",
+      "days": [
+        9,
+        14,
+        9,
+        14,
+        11,
+        14,
+        3,
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 14,
+      "label": "Đóng thầu, mở thầu / tiếp nhận hồ sơ theo quy trình",
+      "days": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 15,
+      "label": "Đánh giá HSDT/HSĐX; làm rõ, sửa lỗi và lập báo cáo",
+      "days": [
+        3,
+        7,
+        3,
+        7,
+        2,
+        5,
+        2,
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 16,
+      "label": "Đối chiếu tài liệu / thương thảo, hoàn thiện hợp đồng hoặc phương án giao việc",
+      "days": [
+        1,
+        2,
+        1,
+        3,
+        1,
+        2,
+        1,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "n": 17,
+      "label": "Thẩm định kết quả lựa chọn nhà thầu theo quy trình",
+      "days": [
+        1,
+        3,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 18,
+      "label": "Phê duyệt kết quả lựa chọn nhà thầu / phương án, kết quả tự thực hiện",
+      "days": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 19,
+      "label": "Công khai, thông báo kết quả lựa chọn nhà thầu",
+      "days": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "n": 20,
+      "label": "Hoàn thiện hồ sơ, bảo đảm thực hiện hợp đồng và ký hợp đồng / ký, ban hành giao việc",
+      "days": [
+        2,
+        4,
+        2,
+        4,
+        2,
+        3,
+        1,
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 21,
+      "label": "Thời gian dự phòng",
+      "days": [
+        0,
+        10,
+        0,
+        12,
+        0,
+        7,
+        0,
+        5,
+        0,
+        3
+      ]
+    }
+  ],
+  "iconPaths": {
+    "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>",
+    "folder": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+    "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M8 12h8m-8 4h8\"/>",
+    "box": "<path d=\"m3 8 9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5\"/>",
+    "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18m-12 5h2m3 0h2\"/>",
+    "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+    "shield": "<path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z\"/><path d=\"m9 12 2 2 4-4\"/>",
+    "check": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2h6v2m-7 9 3 3 5-5\"/>",
+    "wallet": "<path d=\"M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14m-17-3v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a1 1 0 0 0-1-1m1 3h-5a2 2 0 0 0 0 4h5\"/>",
+    "history": "<path d=\"M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2\"/>",
+    "plus": "<path d=\"M12 5v14M5 12h14\"/>",
+    "edit": "<path d=\"m15 5 4 4M4 20l4-.5L20 7l-4-4L4 15z\"/>",
+    "close": "<path d=\"m6 6 12 12M18 6 6 18\"/>",
+    "alert": "<path d=\"m12 3 10 18H2zM12 9v5m0 3h.01\"/>",
+    "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/>",
+    "download": "<path d=\"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4\"/>",
+    "upload": "<path d=\"M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4\"/>",
+    "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>",
+    "trend": "<path d=\"m3 17 6-6 4 4 7-8m-5 0h5v5\"/>"
+  }
+}
