@@ -6,13 +6,14 @@ import { DataTable, Empty, Loading, Modal, Note, PageHead, Panel, ScopeSelect, S
 import { useStore } from '../store';
 import { get } from '../lib/api';
 import { useView } from '../components/RegisterPage';
-import { ExportButton } from '../components/ExportButton';
+import { ExportButton, exportInfo, exportScope } from '../components/ExportButton';
 
 export function History() {
   const [view, setView] = useView();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pageSize: number; rows: AuditRow[] } | null>(null);
   const [error, setError] = useState('');
+  const projects = useStore((s) => s.projects);
   useEffect(() => setPage(1), [view.scope, view.query]);
   useEffect(() => {
     const t = setTimeout(() => {
@@ -71,6 +72,11 @@ export function History() {
                 { header: 'Người thực hiện', key: 'userName' },
               ]}
               rows={data.rows.map((r) => ({ ...r, at: vnDateTime(r.at) }))}
+              info={
+                exportInfo(exportScope(view.scope ? projects.find((x) => x.id === view.scope) : null), view.query) +
+                (data.total > data.pageSize ? ' · Trang ' + page + '/' + Math.ceil(data.total / data.pageSize) : '') +
+                ' · Giờ Việt Nam.'
+              }
             />
           ) : undefined
         }

@@ -559,6 +559,7 @@ Hàm shared viết cho bản ghi kiểu v8; Prisma trả `Decimal` và `Date` n�
 ### 7.10 Xuất Excel / PDF (nâng cấp đợt 1)
 - **Excel từng bảng** (trình duyệt, exceljs): nút "Xuất Excel" trên mọi bảng sổ, bảng P&L, bảng tình trạng; cột và nhãn như đang hiển thị, theo bộ lọc hiện tại; ô số là số thật, ô ngày là ngày; **chặn công thức** (giá trị bắt đầu bằng `= + - @` thêm `'`); tên tệp `<Nhãn>_<yyyy-mm-dd>.xlsx`.
 - **Workbook toàn gói** (máy chủ, exceljs): `GET /api/projects/:id/export.xlsx` — mỗi sổ được Xem một sheet + sheet "Thông tin gói" + "P&L" (nếu có quyền); nhật ký "Xuất dữ liệu gói".
+- **Cách trình bày** (khối tiêu đề, tiêu đề cột dòng 5 cố định + bộ lọc, định dạng số theo từng ô, màu trạng thái như trên màn hình) áp dụng cho cả hai loại trên: xem quyết định **T22** trong `docs/TRIEN_KHAI.md`.
 - **Mẫu nhập danh mục**: XLSX có dòng tiêu đề, ghi chú "Bắt buộc", danh sách chọn trỏ tới sheet ẩn `_DanhMuc` (như `downloadTemplate` ACTES) + CSV có BOM (như v8).
 - **PDF** (html2canvas + jspdf, A4): "Báo cáo tổng quan gói thầu" (thông tin gói, KPI, điều kiện giai đoạn, tình trạng pháp lý & thực hiện, tiến độ theo công việc, tóm tắt P&L nếu có quyền, vướng mắc đang mở, ngày lập + người lập) và "Báo cáo P&L danh mục".
 - **Sơ đồ**: SVG (như v8, bỏ ô kéo) + PNG (canvas) + PDF.

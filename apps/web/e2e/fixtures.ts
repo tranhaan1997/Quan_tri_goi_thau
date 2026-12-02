@@ -15,6 +15,16 @@ export function watchErrors(page: Page) {
 
 /** Hộp thoại đang mở (Modal của antd). */
 export const dialog = (page: Page) => page.getByRole('dialog');
+/** Khung hộp thoại nằm giữa màn hình theo chiều dọc (T20); đợi hết hiệu ứng phóng to khi mở. */
+export async function expectCentered(page: Page, frame: Locator) {
+  const height = page.viewportSize()!.height;
+  await expect
+    .poll(async () => {
+      const box = await frame.boundingBox();
+      return box ? Math.abs(box.y + box.height / 2 - height / 2) : Infinity;
+    })
+    .toBeLessThanOrEqual(2);
+}
 /** Điều hướng chính (thanh bên trên máy tính, ngăn kéo trên điện thoại). */
 export const nav = (page: Page) => page.getByRole('navigation', { name: 'Điều hướng chính' });
 

@@ -5,8 +5,8 @@
  * (giá trị gửi API vẫn `YYYY-MM-DD`). Trường bắt buộc kiểm ngay trên biểu mẫu với đúng thông điệp của v8
  * (`validatedFields`: "Vui lòng nhập …") — thay cho kiểm tra `required` của trình duyệt ở bản v8.
  */
-import { useMemo, useState, type ReactNode } from 'react';
-import { AutoComplete, DatePicker, Descriptions, Input, Select } from 'antd';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AutoComplete, Button, DatePicker, Descriptions, Input, Select, type InputRef } from 'antd';
 import dayjs from 'dayjs';
 import {
   C,
@@ -37,7 +37,7 @@ import {
 import { Btn, FormField, FormGrid, Modal, Note, SubSection, confirmDialog, normFilter } from '../ui';
 import { act, canNow, itemsOf, useStore } from '../store';
 import { del, post, put, uuid } from '../lib/api';
-import { formatNumberInput, parseNumberInput } from '../lib/num';
+import { amountHint, formatNumberInput, liveNumberInput } from '../lib/num';
 import { RegisterTable } from './RegisterTable';
 import { AttachmentPanel } from './AttachmentPanel';
 
@@ -174,19 +174,59 @@ export function FieldInput({ field, value, onChange, ds, parent, record, disable
   return <Input id={id} status={status} disabled={disabled} type={type === 'url' ? 'url' : 'text'} value={value ?? ''} maxLength={['text', 'url'].includes(type) ? 1000 : undefined} onChange={(e) => onChange(e.target.value)} />;
 }
 
-/** Ô số: hiển thị vi-VN, chấp nhận "1.000.000" và "12,5"; tiền là số nguyên. */
+/**
+ * Ô số kiểu Việt Nam, định dạng ngay khi gõ (T21, `liveNumberInput`): dấu chấm hàng nghìn tự chèn, dấu phẩy thập phân, con trỏ
+ * giữ sau chữ số vừa gõ; rời ô thì chuẩn hoá (`formatNumberInput`). Tiền là số nguyên.
+ */
 function NumberInput({ type, value, onChange, ...rest }: { type: string; value: any; onChange: (v: any) => void; id: string; disabled?: boolean; status?: 'error' }) {
-  const [text, setText] = useState(formatNumberInput(value, type));
+  const ref = useRef<InputRef>(null);
+  // `caret` −1: không đặt lại con trỏ. Luôn tạo đối tượng mới để React vẽ lại cả khi chuỗi không đổi (ký tự bị bỏ qua).
+  const [view, setView] = useState(() => ({ text: formatNumberInput(value, type), caret: -1 }));
+  const emitted = useRef<unknown>(value);
+  const lastKey = useRef('');
+  const pasted = useRef<string | undefined>(undefined);
+  const composing = useRef<string | null>(null);
+  // giá trị đổi từ bên ngoài (không phải do ô này gõ) → hiển thị lại
+  useEffect(() => {
+    if (value !== emitted.current) {
+      emitted.current = value;
+      setView({ text: formatNumberInput(value, type), caret: -1 });
+    }
+  }, [value, type]);
+  useLayoutEffect(() => {
+    const el = ref.current?.input;
+    if (view.caret >= 0 && el && document.activeElement === el) el.setSelectionRange(view.caret, view.caret);
+  }, [view]);
+  const update = (prev: string, el: HTMLInputElement, opts: { inserted?: string; forward?: boolean } = {}) => {
+    // phím "." hàng chữ số chính (Period) là phân cách hàng nghìn; bàn phím số / bàn phím ảo → dấu thập phân
+    const r = liveNumberInput(prev, el.value, el.selectionStart ?? el.value.length, type, { ...opts, dotIsDecimal: lastKey.current !== 'Period' });
+    setView({ text: r.text, caret: r.caret });
+    emitted.current = r.value;
+    onChange(r.value);
+  };
   return (
     <Input
       {...rest}
+      ref={ref}
       inputMode={monetary.has(type) ? 'numeric' : 'decimal'}
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value);
-        onChange(parseNumberInput(e.target.value, type));
+      value={view.text}
+      onKeyDown={(e) => (lastKey.current = e.code)}
+      onPaste={(e) => (pasted.current = e.clipboardData.getData('text'))}
+      onCompositionStart={() => (composing.current = view.text)}
+      onCompositionEnd={(e) => {
+        const prev = composing.current ?? view.text;
+        composing.current = null;
+        update(prev, e.currentTarget);
       }}
-      onBlur={() => setText(formatNumberInput(parseNumberInput(text, type), type))}
+      onChange={(e) => {
+        if (composing.current !== null) return setView({ text: e.target.value, caret: -1 });
+        const ne = e.nativeEvent as InputEvent;
+        const inserted = typeof ne.data === 'string' ? ne.data : ne.inputType === 'insertFromPaste' ? pasted.current : undefined;
+        update(view.text, e.target, { inserted, forward: ne.inputType === 'deleteContentForward' });
+        lastKey.current = '';
+        pasted.current = undefined;
+      }}
+      onBlur={() => setView({ text: formatNumberInput(emitted.current, type), caret: -1 })}
     />
   );
 }
@@ -209,7 +249,7 @@ export function FieldGrid({ fields, values, setValue, ds, parent, record, hidden
       {fields
         .filter((f) => !hidden(f))
         .map((f) => (
-          <FormField key={f.key} label={f.label} required={f.required || mark(f)} wide={f.type === 'textarea'} htmlFor={'f-' + f.key} error={errors[f.key]}>
+          <FormField key={f.key} label={f.label} required={f.required || mark(f)} wide={f.type === 'textarea'} htmlFor={'f-' + f.key} error={errors[f.key]} extra={amountHint(values[f.key], f.type)}>
             <FieldInput field={f} value={values[f.key]} onChange={(v) => setValue(f.key, v)} ds={ds} parent={parent} record={record} disabled={disabledKeys.includes(f.key)} invalid={!!errors[f.key]} />
           </FormField>
         ))}
@@ -271,12 +311,32 @@ function checkFields(fields: FieldDef[], values: Values, skip: (f: FieldDef) => 
   }
   return errors;
 }
-/** Có lỗi → đưa con trỏ tới trường đầu tiên lỗi; trả về true nếu hợp lệ. */
+/** Có lỗi → cuộn trường lỗi đầu tiên vào giữa vùng cuộn của hộp thoại và đặt con trỏ vào đó; trả về true nếu hợp lệ. */
 function passOrFocus(errors: Record<string, string>) {
   const first = Object.keys(errors)[0];
   if (!first) return true;
-  document.getElementById('f-' + first)?.focus();
+  const input = document.getElementById('f-' + first);
+  (input?.closest('.ui-field') ?? input)?.scrollIntoView({ block: 'center' });
+  input?.focus({ preventScroll: true });
   return false;
+}
+
+/** Tóm tắt lỗi ở chân hộp thoại (T20): số trường còn lỗi, bấm để tới trường lỗi đầu tiên; hết lỗi thì không hiện. */
+function errorSummary(errors: Record<string, string>) {
+  const n = Object.keys(errors).length;
+  if (!n) return null;
+  return (
+    <Button type="link" danger className="ui-modal-status" onClick={() => passOrFocus(errors)}>
+      Còn {n} trường cần nhập hoặc sửa lại
+    </Button>
+  );
+}
+
+/** `undefined`/`null`/`''` coi như nhau: gõ rồi xóa về như cũ thì không tính là thay đổi. */
+const blank = (v: unknown) => (v === undefined || v === null ? '' : v);
+/** Biểu mẫu có giá trị khác lúc mở (để hỏi trước khi bỏ thay đổi). */
+function changed(values: Values, initial: Values) {
+  return Object.keys({ ...initial, ...values }).some((k) => blank(values[k]) !== blank(initial[k]));
 }
 
 export function RecordEditor({ type, existing, projectId, context }: { type: string; existing: Row | null; projectId: string; context?: { parentId?: string } }) {
@@ -290,7 +350,8 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
   const canEdit = canNow(projectId, module, 'edit');
   const canDelete = canNow(projectId, module, 'delete') && type !== 'gates';
   const edit = wfFields(type, existing);
-  const [values, setValues] = useState<Values>(() => ({ ...formDefaults(type, { ...(existing ?? {}), ...(context?.parentId ? { parentId: context.parentId } : {}) }) }));
+  const [initial] = useState<Values>(() => ({ ...formDefaults(type, { ...(existing ?? {}), ...(context?.parentId ? { parentId: context.parentId } : {}) }) }));
+  const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const setValue = (k: string, v: any) => {
     setValues((cur) => ({ ...cur, [k]: v }));
@@ -352,7 +413,7 @@ export function RecordEditor({ type, existing, projectId, context }: { type: str
       : undefined;
 
   return (
-    <Modal title={existing ? 'Cập nhật · ' + config.label : config.add} onSubmit={submit} onDelete={onDelete} wide noValidate>
+    <Modal title={existing ? 'Cập nhật · ' + config.label : config.add} onSubmit={submit} onDelete={onDelete} wide noValidate dirty={changed(values, initial)} status={errorSummary(errors)}>
       {notes.map((n, i) => (
         <Note key={i}>{n}</Note>
       ))}
@@ -406,7 +467,8 @@ function ProjectEditor({ existing }: { existing: Row | null }) {
   const financeEdit = existing ? canNow(existing.id, 'finance', 'edit') : true;
   const all = wfFields('project', existing);
   const fields = all.filter((f) => financeView || !FINANCE_PROJECT_FIELDS.includes(f.key));
-  const [values, setValues] = useState<Values>(() => formDefaults('project', existing ?? {}));
+  const [initial] = useState<Values>(() => formDefaults('project', existing ?? {}));
+  const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const disabledKeys = financeEdit ? [] : FINANCE_PROJECT_FIELDS;
   const canDelete = existing && canNow(existing.id, 'project', 'delete');
@@ -447,7 +509,16 @@ function ProjectEditor({ existing }: { existing: Row | null }) {
       }
     : undefined;
   return (
-    <Modal title={existing ? 'Sửa thông tin gói thầu' : 'Thêm gói thầu'} submitText="Lưu gói thầu" onSubmit={submit} onDelete={onDelete} wide noValidate>
+    <Modal
+      title={existing ? 'Sửa thông tin gói thầu' : 'Thêm gói thầu'}
+      submitText="Lưu gói thầu"
+      onSubmit={submit}
+      onDelete={onDelete}
+      wide
+      noValidate
+      dirty={changed(values, initial)}
+      status={errorSummary(errors)}
+    >
       <FieldGrid
         fields={fields}
         values={values}

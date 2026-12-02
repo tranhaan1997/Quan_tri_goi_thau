@@ -31,25 +31,136 @@ Docker Compose + Nginx + Portainer GitOps.
 └─ docs/               mã gốc v8 (oracle — KHÔNG di chuyển/xóa), kế hoạch, quy tắc, vận hành, hướng dẫn
 ```
 
-## Chạy môi trường phát triển
+## Chạy trên máy phát triển
+
+Lệnh dưới chạy trong **Git Bash**, đứng ở thư mục gốc repo. Cần **Node.js 22 trở lên**, **Docker Desktop đang chạy**, và `corepack` (có sẵn với Node). API và Prisma **không tự đọc** `infra/.env`: mỗi cửa sổ terminal phải nạp biến trước khi migrate, seed hoặc chạy API.
+
+Mở ứng dụng tại http://localhost:5173. API lắng nghe http://localhost:3000/api (trang kiểm tra: http://localhost:3000/api/health). Vite chuyển `/api` sang cổng 3000. Dev lưu tệp đính kèm ở `apps/api/storage/files`, không cần MinIO.
+
+### Lần đầu
+
+**1. Tạo file môi trường** (file này đã nằm trong `.gitignore`, không commit):
 
 ```bash
-cp infra/.env.example infra/.env            # đặt POSTGRES_PASSWORD, DATABASE_URL (cổng 5433), COOKIE_SECURE=false khi dev HTTP
-docker compose --env-file infra/.env -f infra/docker-compose.yml up -d postgres
-corepack pnpm install
-corepack pnpm codegen                       # sinh lại mã từ registry (không đổi nếu registry không đổi)
-cd apps/api
-export DATABASE_URL=postgresql://goithau:<mật khẩu>@localhost:5433/goithau
-node_modules/.bin/prisma generate
-node_modules/.bin/prisma migrate deploy
-node_modules/.bin/tsx prisma/seed.ts        # 5 vai trò mẫu + tài khoản quản trị (ADMIN_EMAIL); mật khẩu tạm in ra MỘT lần
-node_modules/.bin/tsx src/main.ts           # API http://localhost:3000/api (kiểm tra: /api/health)
-# cửa sổ khác:
-cd apps/web && node_modules/.bin/vite       # giao diện http://localhost:5173 (proxy /api → :3000)
+cp infra/.env.example infra/.env
 ```
 
-Đăng nhập bằng tài khoản quản trị → đổi mật khẩu tạm → tạo người dùng, gán vai trò (Quản trị › Người dùng / Vai trò & quyền).
-Bộ dữ liệu đào tạo (staging): `corepack pnpm fixtures:load docs/fixtures/dao-tao-v8.json` với `APP_TODAY` cố định.
+Sửa ba chỗ trong `infra/.env`:
+
+| Biến | Giá trị khi chạy local bằng HTTP |
+|---|---|
+| `POSTGRES_PASSWORD` | Một mật khẩu máy dev, ví dụ `goithau-dev` |
+| `DATABASE_URL` | `postgresql://goithau:<cùng mật khẩu>@localhost:5433/goithau` |
+| `COOKIE_SECURE` | `false` — để `true` thì đăng nhập bằng `http://` bị đẩy ra ngay |
+
+Giữ `POSTGRES_HOST_PORT=5433` (cổng 5432 thường đã bị ứng dụng khác dùng). `ADMIN_EMAIL` là tài khoản quản trị seed tạo, mặc định `admin@act.local`.
+
+**2. Bật PostgreSQL** (lần đầu Docker tải ảnh `postgres:16`):
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml up -d postgres
+docker compose --env-file infra/.env -f infra/docker-compose.yml ps
+```
+
+Đợi dòng `postgres` thành `healthy`. Mật khẩu trong `.env` chỉ được ghi vào volume **lúc tạo dữ liệu lần đầu**. Volume đã tồn tại với mật khẩu khác thì container vẫn chạy nhưng Prisma báo `P1000 Authentication failed`.
+
+**3. Cài phụ thuộc và sinh mã:**
+
+```bash
+corepack enable
+corepack pnpm install
+corepack pnpm codegen
+```
+
+`codegen` sinh Prisma, kiểu và schema từ registry. Nếu registry không đổi thì nội dung không đổi. Trên Windows, `git status` đôi khi vẫn hiện các tệp sinh ra dù `git diff` rỗng (xuống dòng LF/CRLF); khi đó `git restore` đúng những tệp đó.
+
+**4. Tạo bảng và tài khoản quản trị.** Nạp biến từ `.env` rồi chạy trong `apps/api`:
+
+```bash
+set -a && source infra/.env && set +a
+cd apps/api
+node_modules/.bin/prisma generate
+node_modules/.bin/prisma migrate deploy
+node_modules/.bin/tsx prisma/seed.ts
+```
+
+Seed in **một lần** dòng `Mật khẩu tạm (chỉ hiện một lần): …`. Copy mật khẩu đó. Chạy lại seed không đổi mật khẩu nếu tài khoản đã có.
+
+**5. Chạy API** — cửa sổ này để mở. Sửa code API thì Ctrl+C rồi chạy lại (không tự reload):
+
+```bash
+set -a && source infra/.env && set +a
+cd apps/api
+node_modules/.bin/tsx src/main.ts
+```
+
+Thấy `API đang chạy tại http://localhost:3000/api`. Mở http://localhost:3000/api/health phải ra `"status":"ok"`.
+
+**6. Chạy giao diện** — cửa sổ Git Bash thứ hai, thư mục gốc:
+
+```bash
+cd apps/web
+node_modules/.bin/vite
+```
+
+Mở http://localhost:5173.
+
+**7. Đăng nhập** bằng `ADMIN_EMAIL` và mật khẩu tạm. Lần đầu ứng dụng buộc đổi mật khẩu (tối thiểu 8 ký tự). Sau đó tạo người dùng và gán quyền tại Quản trị › Người dùng và Vai trò & quyền.
+
+Bộ dữ liệu đào tạo (không bắt buộc để mở app), từ thư mục gốc, API và CSDL đang chạy:
+
+```bash
+set -a && source infra/.env && set +a
+export APP_TODAY=2026-12-01
+corepack pnpm fixtures:load docs/fixtures/dao-tao-v8.json
+```
+
+### Những lần sau
+
+Docker Desktop phải đang chạy. Không cần `pnpm install`, `codegen`, migrate hay seed nếu không kéo mã mới và không có migration mới.
+
+Cửa sổ 1 — CSDL rồi API:
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml up -d postgres
+set -a && source infra/.env && set +a
+cd apps/api
+node_modules/.bin/tsx src/main.ts
+```
+
+Sau khi kéo mã có migration mới, trước khi chạy API, vẫn trong `apps/api` (biến môi trường đã nạp):
+
+```bash
+node_modules/.bin/prisma migrate deploy
+```
+
+Cửa sổ 2 — giao diện:
+
+```bash
+cd apps/web
+node_modules/.bin/vite
+```
+
+Có `pnpm-lock.yaml` mới thì chạy lại `corepack pnpm install` ở thư mục gốc trước.
+
+### Dừng
+
+Ctrl+C ở cửa sổ API và cửa sổ Vite. Dữ liệu nằm trong volume Docker, lần sau `up -d postgres` là dùng tiếp:
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml stop postgres
+```
+
+### Sự cố thường gặp khi chạy local
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `Đặt POSTGRES_PASSWORD trong infra/.env` | Chưa có `infra/.env` hoặc mật khẩu để trống |
+| `P1000 Authentication failed` | Volume Postgres tạo từ trước với mật khẩu khác. Trong container, kết nối local không cần mật khẩu: `docker exec -it act-goithau-postgres-1 psql -U goithau -d goithau` rồi `ALTER USER goithau WITH PASSWORD '<mật khẩu trong infra/.env>';` |
+| `relation "users" already exists` khi migrate | CSDL đã có schema của một bản migration cũ, không khớp thư mục `prisma/migrations` hiện tại. Đừng xóa volume khi còn dữ liệu cần giữ |
+| Đăng nhập xong bị đẩy ra | `COOKIE_SECURE` vẫn là `true` trong khi mở bằng `http://` |
+| Giao diện mở nhưng gọi API lỗi | Cửa sổ API chưa chạy, hoặc terminal đó chưa `source infra/.env` |
+| Cổng 5433 đã bị chiếm | Đổi `POSTGRES_HOST_PORT` và cổng trong `DATABASE_URL` cho khớp, rồi tạo lại container postgres |
 
 ## Kiểm thử
 

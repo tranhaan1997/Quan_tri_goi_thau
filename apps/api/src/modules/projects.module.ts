@@ -14,6 +14,7 @@ import {
   Dataset,
   FIELD_SHAPES,
   REGISTER_MODULE,
+  STAGE_TONES,
   advanceProject,
   can,
   canSeeProject,
@@ -23,6 +24,7 @@ import {
   effectiveGrid,
   fieldsOf,
   gridWithin,
+  overdue,
   pnlRow,
   prepareProject,
   registerTypes,
@@ -30,6 +32,8 @@ import {
   seedDepartments,
   seedRaci,
   setGates,
+  shortRow,
+  tone,
   validateProjectItems,
   projectFields,
   type BundleResponse,
@@ -44,7 +48,7 @@ import { WriteService, assertVersion } from '../common/write';
 import { AppError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { serverToday } from '../common/clock';
 import { auditShape } from '../common/row-mapper';
-import { safeCell } from '../common/excel';
+import { EXCEL_CREATOR, HEADER_ROW, metaLine, numFmtOf, safeCell, writeTable, type TableSpec } from '../common/excel';
 import { stripMeta } from './registers.module';
 
 const ProjectBody = z.object({ fields: z.record(z.string(), z.unknown()), requestId: z.string().max(200).optional(), version: z.number().int().optional() });
@@ -302,42 +306,64 @@ export class ProjectsService {
     const { project, items } = await this.prisma.$transaction((tx) => this.domain.loadItems(tx, id), { isolationLevel: 'RepeatableRead' });
     const ds = new Dataset(items, today);
     const p = this.domain.filterProject(actor, project);
+    const at = new Date();
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'ACT Group · Quản trị gói thầu';
-    const info = wb.addWorksheet('Thông tin gói');
-    info.columns = [{ header: 'Trường', width: 48 }, { header: 'Giá trị', width: 60 }];
-    info.addRow(['Giai đoạn kiểm soát', C.stages[project.stage]]);
-    for (const f of projectFields) if (f.key !== 'unit' && p[f.key] !== undefined) info.addRow([f.label, cellValue(f.type, p[f.key])]);
+    wb.creator = EXCEL_CREATOR;
+    wb.title = 'Gói thầu ' + shortRow(project);
+    wb.created = at;
+    // bố cục T22: khối tiêu đề (tên sheet · gói thầu · ngày lập, người lập), tiêu đề cột dòng 5, định dạng như xuất từng bảng
+    const scope = 'Gói thầu: ' + shortRow(project);
+    const addTable = (title: string, { count = true, ...spec }: Pick<TableSpec, 'headers' | 'types' | 'rows' | 'tones'> & { count?: boolean }) =>
+      writeTable(wb.addWorksheet(uniqueSheetName(wb, title.replace(/[\\/*?:[\]]/g, '-').slice(0, 31))), {
+        title,
+        info: scope,
+        meta: metaLine(at, actor.fullName, count ? spec.rows.length : undefined),
+        ...spec,
+      });
+    const infoRows: ExcelJS.CellValue[][] = [['Giai đoạn kiểm soát', C.stages[project.stage] ?? null]];
+    for (const f of projectFields) if (f.key !== 'unit' && p[f.key] !== undefined) infoRows.push([f.label, cellValue(f.type, p[f.key])]);
+    addTable('Thông tin gói', { headers: ['Trường', 'Giá trị'], rows: infoRows, tones: [{ 1: STAGE_TONES[project.stage] ?? '' }], count: false });
     for (const type of registerTypes) {
       if (!can(actor, id, REGISTER_MODULE[type] as ModuleKey, 'view')) continue;
       const rows = ds.projectRows(id, type);
-      const fields = fieldsOf(type).filter((f) => !['percent'].includes(f.type));
-      const name = registers[type]!.label.replace(/[\\/*?:[\]]/g, '-').slice(0, 31);
-      const sheet = wb.addWorksheet(uniqueSheetName(wb, name));
-      sheet.columns = [{ header: 'Nội dung', width: 40 }, ...fields.filter((f) => f.key !== 'title').map((f) => ({ header: f.label, width: 22 }))];
-      for (const r of rows)
-        sheet.addRow([safeCell(r.title ?? ''), ...fields.filter((f) => f.key !== 'title').map((f) => (f.type === 'ref' ? safeCell(ds.lookup(r[f.key])?.title ?? '') : cellValue(f.type, r[f.key])))]);
-      sheet.getRow(1).font = { bold: true };
+      const fields = fieldsOf(type).filter((f) => !['percent'].includes(f.type) && f.key !== 'title');
+      addTable(registers[type]!.label, {
+        headers: ['Nội dung', ...fields.map((f) => f.label)],
+        types: [undefined, ...fields.map((f) => f.type)],
+        rows: rows.map((r) => [cellValue('text', r.title), ...fields.map((f) => (f.type === 'ref' ? cellValue('text', ds.lookup(r[f.key])?.title) : cellValue(f.type, r[f.key])))]),
+        // màu như trên màn hình: nhãn trạng thái/ưu tiên/kết quả theo `tone`, hạn quá hạn chữ đỏ
+        tones: rows.map((r) => {
+          const t: Record<number, string> = {};
+          fields.forEach((f, i) => {
+            if (['status', 'priority', 'result'].includes(f.key) && r[f.key]) t[i + 1] = tone(r[f.key]);
+            if (f.key === 'due' && overdue(ds, r)) t[i + 1] = 'late';
+          });
+          return t;
+        }),
+      });
     }
     if (can(actor, id, 'finance', 'view')) {
-      const pl = wb.addWorksheet('P&L');
       const r = pnlRow(ds, project);
-      pl.columns = [{ header: 'Chỉ tiêu', width: 40 }, { header: 'Giá trị (đồng)', width: 24 }];
-      for (const [label, value] of [
-        ['HĐ điều chỉnh', r.revised],
-        ['Doanh thu', r.revenue],
-        ['Ngân sách chi phí', r.budget],
-        ['Chi phí thực tế', r.cost],
-        ['Lệch ngân sách dự báo', r.budgetGap],
-        ['Cam kết chi', r.committed],
-        ['P&L đã ghi nhận', r.profit],
-        ['Biên thực tế (%)', r.margin],
-        ['Ước chi cuối kỳ', r.forecast],
-        ['P&L dự báo', r.forecastProfit],
-        ['Biên dự báo (%)', r.forecastMargin],
-        ['Công nợ phải thu', r.receivable],
-      ] as [string, number | null][])
-        pl.addRow([label, value]);
+      const lines: [string, number | null, string][] = [
+        ['HĐ điều chỉnh', r.revised, 'money'],
+        ['Doanh thu', r.revenue, 'money'],
+        ['Ngân sách chi phí', r.budget, 'money'],
+        ['Chi phí thực tế', r.cost, 'money'],
+        ['Lệch ngân sách dự báo', r.budgetGap, 'money'],
+        ['Cam kết chi', r.committed, 'money'],
+        ['P&L đã ghi nhận', r.profit, 'money'],
+        ['Biên thực tế (%)', r.margin, 'quantity'],
+        ['Ước chi cuối kỳ', r.forecast, 'money'],
+        ['P&L dự báo', r.forecastProfit, 'money'],
+        ['Biên dự báo (%)', r.forecastMargin, 'quantity'],
+        ['Công nợ phải thu', r.receivable, 'money'],
+      ];
+      const pl = wb.addWorksheet('P&L');
+      writeTable(pl, { title: 'P&L', info: scope + ' · Đơn vị đồng, trước VAT.', meta: metaLine(at, actor.fullName), headers: ['Chỉ tiêu', 'Giá trị (đồng)'], rows: lines.map(([label, value]) => [label, value]) });
+      // định dạng theo từng dòng: tiền làm tròn đồng, biên (%) giữ phần lẻ
+      lines.forEach(([, value, type], i) => {
+        if (typeof value === 'number') pl.getCell(HEADER_ROW + 1 + i, 2).numFmt = numFmtOf(value, type);
+      });
     }
     await this.audit.log(actor, { projectId: id, projectCode: project.code ?? '', module: 'project', action: 'Xuất dữ liệu gói', detail: project.title }, meta);
     const buffer = await wb.xlsx.writeBuffer();

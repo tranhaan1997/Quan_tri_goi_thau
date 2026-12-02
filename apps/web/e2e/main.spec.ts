@@ -1,11 +1,12 @@
 /**
  * Luồng chính E2E (PLAN §10.6): đăng nhập + đổi mật khẩu lần đầu → tạo gói → 3 điều kiện GĐ0 → "Không áp dụng" thiếu lý do
  * bị chặn → chuyển giai đoạn; hồ sơ thầu hiện/ẩn trường + dự báo; phân quyền Nhập liệu; hai người cùng sửa → 409;
- * thanh điều hướng thu gọn/mở rộng (T15).
+ * thanh điều hướng thu gọn/mở rộng (T15); hộp thoại nhập liệu khung cố định, tóm tắt lỗi, gợi ý tiền, hỏi trước khi bỏ thay đổi (T20);
+ * ô số định dạng kiểu Việt Nam ngay khi gõ (T21).
  * Giao diện antd (quyết định T14): cùng luồng và điều kiện kiểm như bản dựng bằng CSS v8, chỉ đổi cách tìm phần tử.
  */
 import { expect, test } from '@playwright/test';
-import { ENTRY, dialog, loginAdmin, login, nav, pick, type, watchErrors } from './fixtures';
+import { ENTRY, dialog, expectCentered, field, loginAdmin, login, nav, pick, type, watchErrors } from './fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -36,6 +37,7 @@ test('tạo gói, điều kiện giai đoạn, chuyển giai đoạn', async ({ 
   await pick(page, 'Trạng thái', 'Không áp dụng');
   await page.getByRole('button', { name: 'Lưu dữ liệu' }).click();
   await expect(dialog(page).locator('.ui-form-error')).toHaveText('Nhập lý do điều kiện không áp dụng.');
+  await expect(dialog(page).locator('.ui-form-error')).toBeInViewport(); // lỗi máy chủ ở chân hộp thoại (T20)
   await type(page, 'Căn cứ xác nhận / Lý do không áp dụng', 'Không thuộc phạm vi gói');
   await page.getByRole('button', { name: 'Lưu dữ liệu' }).click();
   await expect(dialog(page)).toHaveCount(0);
@@ -48,10 +50,124 @@ test('tạo gói, điều kiện giai đoạn, chuyển giai đoạn', async ({ 
   }
   await page.getByRole('button', { name: 'Chuyển giai đoạn' }).click();
   await expect(dialog(page)).toContainText('E2E-01 sẽ chuyển sang Chuẩn bị thi công.');
+  await expectCentered(page, dialog(page).locator('.ant-modal-container')); // hộp thoại nhỏ ở giữa màn hình (T20)
   await page.getByRole('button', { name: 'Xác nhận chuyển giai đoạn' }).click();
   await expect(page.locator('.ui-project-facts')).toContainText('Chuẩn bị thi công');
   await expect(page.locator('.ui-gate-current .ui-gate-row')).toHaveCount(3);
   await expect(page.locator('.ui-gate-history .ui-gate-row')).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('hộp thoại gói thầu: khung cố định, tóm tắt lỗi, gợi ý tiền, hỏi trước khi bỏ thay đổi (T20)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await loginAdmin(page);
+  const open = async () => {
+    await page.getByRole('button', { name: 'Thêm gói thầu' }).first().click();
+    const d = page.getByRole('dialog', { name: 'Thêm gói thầu' });
+    await expect(d).toBeVisible();
+    return d;
+  };
+  const d = await open();
+  const title = d.getByLabel(/Tên gói thầu$/);
+  const save = d.getByRole('button', { name: 'Lưu gói thầu' });
+  // mở là gõ được ngay vào ô đầu tiên
+  await expect(title).toBeFocused();
+  // hộp dài cao 92% cửa sổ, lề trên/dưới bằng nhau; chỉ thân hộp thoại cuộn: tiêu đề và nút Lưu luôn trong khung nhìn, lớp phủ không cuộn
+  await expectCentered(page, d.locator('.ant-modal-container'));
+  const body = d.locator('.ant-modal-body');
+  expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight + 100)).toBe(true);
+  await expect(save).toBeInViewport();
+  await body.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(d.getByText('Thêm gói thầu', { exact: true })).toBeInViewport();
+  await expect(save).toBeInViewport();
+  expect(await page.locator('.ant-modal-wrap').evaluate((el) => el.scrollTop)).toBe(0);
+  // bấm Lưu khi trống: tóm tắt ở chân, con trỏ về trường lỗi đầu tiên (đã cuộn lên); sửa dần thì số giảm
+  await save.click();
+  await expect(d.getByRole('button', { name: 'Còn 5 trường cần nhập hoặc sửa lại' })).toBeVisible();
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  await type(page, 'Tên gói thầu', 'Gói thử hộp thoại');
+  await d.getByRole('button', { name: 'Còn 4 trường cần nhập hoặc sửa lại' }).click();
+  await expect(d.getByLabel(/Tên doanh nghiệp CĐT theo Giấy phép ĐKKD$/)).toBeFocused();
+  // gợi ý đọc nhanh số tiền
+  await type(page, 'Giá hợp đồng gồm VAT (đồng)', '18850000000');
+  await expect(d.getByText('≈ 18,85 tỷ', { exact: true })).toBeVisible();
+  await type(page, 'Ngân sách chi phí trước VAT (đồng)', '850.000.000');
+  await expect(d.getByText('≈ 850 triệu', { exact: true })).toBeVisible();
+  // có thay đổi: Esc hỏi trước khi bỏ; "Tiếp tục nhập" giữ nguyên dữ liệu
+  const ask = page.locator('.ant-modal-confirm');
+  await d.getByLabel('Mã gói thầu', { exact: true }).press('Escape');
+  await expect(ask).toContainText('Bỏ các thay đổi chưa lưu?');
+  await expectCentered(page, ask.locator('.ant-modal-container'));
+  await expect(ask).toContainText('Các thông tin vừa nhập sẽ không được lưu.');
+  await expect(ask.getByRole('button', { name: 'Tiếp tục nhập' })).toBeFocused();
+  await ask.getByRole('button', { name: 'Tiếp tục nhập' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(title).toHaveValue('Gói thử hộp thoại');
+  // nút × cũng hỏi; "Bỏ thay đổi" đóng biểu mẫu
+  await d.getByRole('button', { name: 'Đóng cửa sổ' }).click();
+  await ask.getByRole('button', { name: 'Bỏ thay đổi' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // chưa sửa gì (hoặc gõ rồi xóa về như cũ): Esc / Hủy đóng ngay như v8
+  const again = await open();
+  await again.getByLabel('Mã gói thầu', { exact: true }).fill('X');
+  await again.getByLabel('Mã gói thầu', { exact: true }).fill('');
+  await again.getByLabel('Mã gói thầu', { exact: true }).press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const third = await open();
+  await third.getByRole('button', { name: 'Hủy' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('ô số định dạng kiểu Việt Nam ngay khi gõ (T21)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await loginAdmin(page);
+  // ô tiền: dấu chấm hàng nghìn tự chèn sau từng phím, ô vẫn đang nhập
+  await page.getByRole('button', { name: 'Thêm gói thầu' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Thêm gói thầu' });
+  // gõ ngay khi hộp thoại còn đang mở ra: việc tự đặt con trỏ vào ô đầu tiên (T20) không được giành mất phím đang gõ
+  const price = await field(page, 'Giá hợp đồng gồm VAT (đồng)');
+  await price.pressSequentially('12229999999');
+  await expect(price).toHaveValue('12.229.999.999');
+  await expect(price).toBeFocused();
+  await expect(d.getByText('≈ 12,23 tỷ', { exact: true })).toBeVisible();
+  // Backspace ngay sau dấu chấm hàng nghìn xóa chữ số trước nó; gõ tiếp vào đúng chỗ con trỏ
+  for (let i = 0; i < 3; i++) await price.press('ArrowLeft');
+  await price.press('Backspace');
+  await expect(price).toHaveValue('1.222.999.999');
+  await price.press('8');
+  await expect(price).toHaveValue('12.229.998.999');
+  // gõ tay dấu chấm vẫn đúng; dấu phẩy ở ô tiền (số nguyên) bị bỏ qua
+  const budget = await field(page, 'Ngân sách chi phí trước VAT (đồng)');
+  await budget.pressSequentially('850.000,000');
+  await expect(budget).toHaveValue('850.000.000');
+  await expect(d.getByText('≈ 850 triệu', { exact: true })).toBeVisible();
+  await budget.press('Escape');
+  await page.locator('.ant-modal-confirm').getByRole('button', { name: 'Bỏ thay đổi' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // ô khối lượng: dấu phẩy thập phân; phím "." hàng chính là phân cách nghìn, "." bàn phím số là dấu thập phân
+  await page.goto(projectUrl + '/catalogs');
+  await page.getByRole('button', { name: 'Thêm hạng mục' }).click();
+  const qty = await field(page, 'Tổng khối lượng của hạng mục');
+  await qty.pressSequentially('1234,5');
+  await expect(qty).toHaveValue('1.234,5');
+  await qty.fill('');
+  await qty.pressSequentially('1.000,25');
+  await expect(qty).toHaveValue('1.000,25');
+  await qty.fill('');
+  await qty.pressSequentially('12');
+  // phím "." bàn phím số (NumLock bật): bảng phím của Playwright không sinh ký tự cho NumpadDecimal → gửi thẳng qua CDP
+  const cdp = await page.context().newCDPSession(page);
+  const numpadDot = { key: '.', code: 'NumpadDecimal', text: '.', unmodifiedText: '.', windowsVirtualKeyCode: 110, location: 3 };
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', ...numpadDot });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...numpadDot });
+  await qty.press('5');
+  await expect(qty).toHaveValue('12,5');
+  // dán số kiểu Anh/Excel: đọc đúng rồi hiển thị kiểu Việt Nam; rời ô chuẩn hoá
+  await qty.fill('1,234.50');
+  await qty.blur();
+  await expect(qty).toHaveValue('1.234,5');
   expect(errors).toEqual([]);
 });
 

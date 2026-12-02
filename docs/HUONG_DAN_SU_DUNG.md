@@ -17,10 +17,11 @@
 - Thông báo **"Dữ liệu vừa được người khác cập nhật. Mở lại biểu mẫu để thao tác trên dữ liệu mới."**: có người đã lưu cùng bản ghi trước bạn. Bấm tải lại, mở lại biểu mẫu, nhập lại phần thay đổi của bạn rồi lưu.
 - Bộ lọc mỗi trang: ô tìm **không phân biệt dấu** (gõ "cap quang" vẫn tìm thấy "Cáp quang"), lọc trạng thái (có "Quá hạn"; nguồn lực có "Thiếu nguồn lực"), lọc nhóm. Bộ lọc được giữ khi chuyển trang.
 - Bảng sắp **quá hạn trước**, rồi theo hạn tăng dần (trống xếp cuối); ngày quá hạn tô đỏ. Bấm tên bản ghi để xem/sửa.
-- Số hiển thị kiểu Việt Nam (1.000.000); ô nhập số chấp nhận "1.000.000" hoặc "1000000"; tiền là số nguyên; ngày dạng dd/mm/yyyy (chọn trên lịch hoặc gõ trực tiếp).
+- Số hiển thị kiểu Việt Nam: dấu chấm phân cách hàng nghìn, dấu phẩy thập phân (1.234.567,5). Ô nhập số tự chèn dấu chấm ngay khi gõ — chỉ cần gõ chữ số (gõ thêm dấu chấm cũng được). Tiền là số nguyên. Ô khối lượng/%: gõ dấu **phẩy** cho phần lẻ (12,5), hoặc phím "." trên **bàn phím số**; phím "." hàng chữ số chính là dấu hàng nghìn. Dán số từ Excel/tài liệu ("1.234,5", "1,234.5", "1.000.000 đ") được đọc đúng. Ngày dạng dd/mm/yyyy (chọn trên lịch hoặc gõ trực tiếp).
 - Ô chọn: bấm để mở danh sách hoặc gõ vài chữ để lọc (không cần gõ dấu). Trường có dấu **\*** đỏ là bắt buộc; thiếu thì hệ thống báo ngay dưới ô khi bấm lưu.
+- Hộp thoại nằm giữa màn hình. Hộp thoại nhập liệu: tiêu đề và các nút **Hủy / Lưu** luôn nằm cố định, chỉ phần trường cuộn; mở biểu mẫu là gõ được ngay vào ô đầu tiên (trên máy tính). Bấm lưu còn thiếu trường → chân hộp thoại hiện **"Còn n trường cần nhập hoặc sửa lại"** (bấm vào để tới trường đầu tiên cần sửa). Dưới ô tiền có gợi ý đọc nhanh (vd. **≈ 18,85 tỷ**) để kiểm tra số chữ số 0. Đã nhập dở mà bấm Esc, × hoặc Hủy → hệ thống hỏi **"Bỏ các thay đổi chưa lưu?"**: chọn "Tiếp tục nhập" để quay lại, "Bỏ thay đổi" để đóng.
 - Bảng trên 100 dòng chia trang (chọn số dòng mỗi trang ở cuối bảng); "Xuất Excel" luôn xuất toàn bộ dòng theo bộ lọc.
-- Mọi bảng có nút **Xuất Excel** (theo bộ lọc hiện tại; số là số, ngày là ngày).
+- Mọi bảng có nút **Xuất Excel** (theo bộ lọc hiện tại; số là số, ngày là ngày). Tệp trình bày như báo cáo: 3 dòng đầu ghi tên bảng, phạm vi/bộ lọc đang chọn, ngày giờ lập · người lập · số dòng; tiêu đề cột ở **dòng 5** (nền xanh, cố định khi cuộn, có nút lọc); trạng thái tô màu như trên màn hình, ngày quá hạn và số âm chữ đỏ.
 - Trên máy tính: bấm nút ☰ ở đầu thanh trên cùng để **thu gọn** thanh điều hướng còn biểu tượng (rộng chỗ cho bảng) hoặc **mở rộng** lại; khi thu gọn, di chuột vào biểu tượng để xem tên trang. Trình duyệt nhớ lựa chọn cho lần mở sau.
 - Trên điện thoại/máy tính bảng: bấm ☰ để mở điều hướng; bảng chuyển thành thẻ; hộp thoại toàn màn hình.
 - Chân trang hiện tên người đăng nhập và số phiên bản.
@@ -43,7 +44,7 @@ Tiêu đề tên gói, dòng "mã · chủ đầu tư", nút **Sửa thông tin*
 - **Thông tin gói thầu** 17 dòng, gồm *Tình trạng pháp lý* và *Tình trạng thực hiện hợp đồng* (tự động) với nút **Xem nguồn**.
 - **Điều kiện chuyển giai đoạn**: điều kiện của giai đoạn hiện tại, mục "Điều kiện các giai đoạn trước". Cập nhật từng điều kiện (Đạt / Chưa đạt / Không áp dụng — "Không áp dụng" phải ghi lý do). Điều kiện không xóa được; **Thêm điều kiện** nhận giai đoạn hiện tại.
 - **Chuyển giai đoạn** chỉ bấm được khi mọi điều kiện đến giai đoạn hiện tại đã Đạt/Không áp dụng; có hộp xác nhận "<mã> sẽ chuyển sang <giai đoạn mới>". Giai đoạn **Đã đóng** khóa các nút này.
-- Nút **Xuất PDF** (Báo cáo tổng quan gói thầu) và **Xuất Excel** (workbook toàn gói: mỗi sổ được xem một sheet, "Thông tin gói", "P&L" nếu có quyền).
+- Nút **Xuất PDF** (Báo cáo tổng quan gói thầu) và **Xuất Excel** (workbook toàn gói: mỗi sổ được xem một sheet, "Thông tin gói", "P&L" nếu có quyền; mỗi sheet cùng cách trình bày như nút Xuất Excel của bảng).
 
 ### 5.2 Pháp lý & hồ sơ
 - Bảng **Thông tin tiến độ pháp lý gói thầu**: Tình trạng pháp lý · Hình thức lựa chọn · Bước hiện tại · Phê duyệt kết quả lựa chọn nhà thầu (Thực tế/Dự báo).

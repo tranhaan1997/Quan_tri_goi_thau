@@ -2,7 +2,7 @@
  * Khối giao diện dùng chung trên Ant Design 6 (quyết định T14 — giao diện antd chuẩn, chức năng giữ nguyên v8).
  * Mọi trang dựng từ các thành phần ở đây; nhãn, thông điệp và thứ tự cột lấy nguyên văn từ registry/hàm port v8.
  */
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
   App as AntApp,
@@ -392,9 +392,16 @@ export function Toast() {
 
 let formSeq = 0;
 
+/** Ô nhập nhận con trỏ khi mở hộp thoại (bỏ ô bị khóa, ô tệp, ô ẩn). */
+const FIRST_INPUT = 'input:not([disabled]):not([type=hidden]):not([type=file]):not([readonly]), textarea:not([disabled]):not([readonly])';
+
 /**
  * Hộp thoại (v8 `modal`): biểu mẫu + chân hộp thoại "Xóa" (trái) · "Hủy"/"Đóng" · nút lưu. Lỗi do máy chủ trả về hiện
  * trong hộp thoại như v8. Nhấn nền không đóng (tránh mất dữ liệu đang nhập); Esc đóng như `<dialog>` của v8.
+ * Khung cố định (T20): hộp thoại nằm giữa màn hình (như `<dialog>` của v8; hộp dài cao tối đa 92% cửa sổ), tiêu đề và chân
+ * hộp thoại luôn hiện, chỉ phần biểu mẫu cuộn; lỗi máy chủ hiện ở chân (luôn thấy);
+ * biểu mẫu có thay đổi chưa lưu (`dirty`) thì Esc/×/Hủy hỏi trước khi bỏ; mở biểu mẫu là con trỏ ở ô nhập đầu tiên
+ * (trừ chế độ toàn màn hình trên điện thoại — tránh bàn phím che nửa màn hình).
  */
 export function Modal({
   title,
@@ -406,6 +413,8 @@ export function Modal({
   wide,
   footerExtra,
   noValidate,
+  dirty,
+  status,
 }: {
   title: string;
   children: ReactNode;
@@ -417,41 +426,79 @@ export function Modal({
   footerExtra?: ReactNode;
   /** Tắt kiểm tra gốc của trình duyệt khi biểu mẫu tự kiểm (biểu mẫu bản ghi). */
   noValidate?: boolean;
+  /** Biểu mẫu có thay đổi chưa lưu → Esc/×/Hủy hỏi "Bỏ các thay đổi chưa lưu?" trước khi đóng. */
+  dirty?: boolean;
+  /** Dòng trạng thái bên trái chân hộp thoại (tóm tắt lỗi biểu mẫu). */
+  status?: ReactNode;
 }) {
   const close = useStore((s) => s.closeDialog);
+  const { modal } = AntApp.useApp();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [formId] = useState(() => 'ui-dialog-form-' + ++formSeq);
+  const formRef = useRef<HTMLFormElement>(null);
+  const asking = useRef(false);
   const screens = Grid.useBreakpoint();
   const full = screens.sm === false;
+  const requestClose = () => {
+    if (!dirty) return close();
+    if (asking.current) return;
+    asking.current = true;
+    modal.confirm({
+      title: 'Bỏ các thay đổi chưa lưu?',
+      content: 'Các thông tin vừa nhập sẽ không được lưu.',
+      centered: true,
+      okText: 'Bỏ thay đổi',
+      okButtonProps: { danger: true },
+      cancelText: 'Tiếp tục nhập',
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: close,
+      afterClose: () => (asking.current = false),
+    });
+  };
   const footer = (
-    <Flex className="ui-modal-footer" gap={8} wrap justify="flex-end">
-      {onDelete ? (
-        <Button danger className="ui-modal-delete" onClick={onDelete}>
-          Xóa
-        </Button>
-      ) : null}
-      {footerExtra}
-      <Button onClick={close}>{onSubmit ? 'Hủy' : 'Đóng'}</Button>
-      {onSubmit ? (
-        <Button type="primary" danger={danger} htmlType="submit" form={formId} loading={busy}>
-          {submitText}
-        </Button>
-      ) : null}
-    </Flex>
+    <div className="ui-modal-foot">
+      {error ? <Alert className="ui-form-error" type="error" showIcon title={error} /> : null}
+      <Flex className="ui-modal-footer" gap={8} wrap justify="flex-end" align="center">
+        {onDelete || status ? (
+          <Flex className="ui-modal-footer-start" gap={8} wrap align="center">
+            {onDelete ? (
+              <Button danger className="ui-modal-delete" onClick={onDelete}>
+                Xóa
+              </Button>
+            ) : null}
+            {status}
+          </Flex>
+        ) : null}
+        {footerExtra}
+        <Button onClick={requestClose}>{onSubmit ? 'Hủy' : 'Đóng'}</Button>
+        {onSubmit ? (
+          <Button type="primary" danger={danger} htmlType="submit" form={formId} loading={busy}>
+            {submitText}
+          </Button>
+        ) : null}
+      </Flex>
+    </div>
   );
   return (
     <AntModal
       open
       title={title}
-      onCancel={close}
+      onCancel={requestClose}
       footer={footer}
       width={full ? '100%' : wide ? 880 : 640}
+      centered={!full}
       className={'ui-modal' + (full ? ' ui-modal-full' : '')}
       mask={{ closable: false }}
       closable={{ 'aria-label': 'Đóng cửa sổ' }}
+      afterOpenChange={(open) => {
+        // người dùng đã kịp bấm vào một ô trong lúc hộp thoại đang mở ra → không giành lại con trỏ (mất phím đang gõ)
+        const form = formRef.current;
+        if (open && onSubmit && !full && form && !form.contains(document.activeElement)) form.querySelector<HTMLElement>(FIRST_INPUT)?.focus();
+      }}
     >
       <form
+        ref={formRef}
         id={formId}
         noValidate={noValidate}
         onSubmit={async (e) => {
@@ -469,7 +516,6 @@ export function Modal({
         }}
       >
         {children}
-        {error ? <Alert className="ui-form-error" type="error" showIcon title={error} /> : null}
       </form>
     </AntModal>
   );
@@ -507,6 +553,7 @@ export function FormField({
   error,
   wide,
   htmlFor,
+  extra,
   children,
 }: {
   label: string;
@@ -514,11 +561,13 @@ export function FormField({
   error?: string;
   wide?: boolean;
   htmlFor?: string;
+  /** Dòng phụ dưới ô (gợi ý số tiền "≈ … tỷ"). */
+  extra?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Col xs={24} md={wide ? 24 : 12}>
-      <Form.Item className="ui-field" label={label} required={required} htmlFor={htmlFor} validateStatus={error ? 'error' : undefined} help={error || undefined}>
+      <Form.Item className="ui-field" label={label} required={required} htmlFor={htmlFor} validateStatus={error ? 'error' : undefined} help={error || undefined} extra={extra || undefined}>
         {children}
       </Form.Item>
     </Col>

@@ -263,6 +263,25 @@ describe('gói thầu, điều kiện, chuyển giai đoạn', () => {
     await wb.xlsx.load(r.body as never);
     expect(wb.getWorksheet('Thông tin gói')).toBeTruthy();
     expect(wb.getWorksheet('P&L')).toBeTruthy();
-    expect(wb.getWorksheet('Hạng mục công việc')!.rowCount).toBe(4);
+    // bố cục T22: khối tiêu đề 4 dòng + tiêu đề cột (dòng 5) + 3 dòng dữ liệu
+    const ws = wb.getWorksheet('Hạng mục công việc')!;
+    expect(ws.rowCount).toBe(8);
+    expect(ws.getCell('A1').value).toBe('Hạng mục công việc');
+    expect(String(ws.getCell('A2').value)).toMatch(/^Gói thầu: /);
+    expect(String(ws.getCell('A3').value)).toMatch(/^Ngày lập \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} · Người lập .+ · 3 dòng$/);
+    expect(ws.getCell('A5').value).toBe('Nội dung');
+    expect(ws.views[0]).toMatchObject({ state: 'frozen', ySplit: 5 });
+    const info = wb.getWorksheet('Thông tin gói')!;
+    expect(info.getCell('A5').value).toBe('Trường');
+    expect(info.getCell('A6').value).toBe('Giai đoạn kiểm soát');
+    // ô ngày có định dạng ngày, ô số có định dạng số không để lại dấu thập phân thừa
+    const cells: { value: unknown; numFmt: string }[] = [];
+    for (const sheet of wb.worksheets) sheet.eachRow((row, n) => n > 5 && row.eachCell((c) => void cells.push(c)));
+    const dates = cells.filter((c) => c.value instanceof Date);
+    expect(dates.length).toBeGreaterThan(0);
+    expect(dates.every((c) => c.numFmt === 'dd/mm/yyyy')).toBe(true);
+    const numbers = cells.filter((c) => typeof c.value === 'number');
+    expect(numbers.length).toBeGreaterThan(0);
+    expect(numbers.every((c) => ['#,##0;[Red]-#,##0', '#,##0.###;[Red]-#,##0.###'].includes(c.numFmt))).toBe(true);
   });
 });

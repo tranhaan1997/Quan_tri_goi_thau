@@ -2,7 +2,8 @@
  * Khung ứng dụng trên Ant Design 6 (quyết định T14): Layout chuẩn — thanh điều hướng bên trái màu tối như v8 (T16) gồm 3 nhóm menu v8
  * (+ Quản trị), header có breadcrumb "ACT Group / <trang>", tìm nhanh Ctrl+K, "Làm mới dữ liệu", menu người dùng; chân trang
  * có số phiên bản. Máy tính (≥ 992px): thanh điều hướng thu gọn còn biểu tượng / mở rộng bằng nút trên header (T15), trạng thái
- * nhớ theo trình duyệt. Điện thoại/máy tính bảng (< 992px): menu thành ngăn kéo (nút "Mở điều hướng"). Lazy load theo nhóm
+ * nhớ theo trình duyệt; header đứng yên, chỉ vùng nội dung bên dưới cuộn (T18). Điện thoại/máy tính bảng (< 992px): menu thành
+ * ngăn kéo (nút "Mở điều hướng"), cuộn cả trang như cũ. Lazy load theo nhóm
  * trang; menu lọc theo quyền. Chức năng giữ nguyên PLAN §8.1, §8.3.
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
@@ -219,6 +220,7 @@ function Shell() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readSiderCollapsed);
   const [palette, setPalette] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const updated = useStore((s) => s.updatedNotice);
   const checkVersions = useStore((s) => s.checkVersions);
   const boot = useStore((s) => s.boot);
@@ -235,6 +237,7 @@ function Shell() {
     useStore.getState().closeDialog();
     setOpen(false);
     window.scrollTo?.(0, 0);
+    bodyRef.current?.scrollTo?.(0, 0);
   }, [location.pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -258,7 +261,7 @@ function Shell() {
   const toggleSider = () => setCollapsed((c) => !c);
   const siderLabel = collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng';
   return (
-    <Layout className="ui-shell" hasSider={desktop}>
+    <Layout className={desktop ? 'ui-shell ui-shell-fixed' : 'ui-shell'} hasSider={desktop}>
       {desktop ? (
         <Layout.Sider id="ui-sider" className="ui-sider" theme="dark" width={248} collapsedWidth={80} collapsible collapsed={collapsed} trigger={null}>
           <Brand />
@@ -297,47 +300,49 @@ function Shell() {
             <UserMenu compact={!desktop} />
           </div>
         </Layout.Header>
-        {updated ? (
-          <Alert
-            className="ui-updated"
-            type="info"
-            showIcon
-            role="status"
-            title={
-              <span>
-                <strong>Dữ liệu vừa được cập nhật.</strong> Màn hình đã tải lại theo thay đổi mới nhất trên máy chủ.
-              </span>
-            }
-            action={
-              <Button size="small" onClick={() => useStore.setState({ updatedNotice: false })}>
-                Đã hiểu
-              </Button>
-            }
-          />
-        ) : null}
-        <Layout.Content className="ui-content">
-          <div id="main" className="ui-main">
-            <Suspense fallback={<Loading />}>
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/projects" element={<Catalog />} />
-                <Route path="/projects/:id" element={<ProjectPage />} />
-                <Route path="/projects/:id/:tab" element={<ProjectPage />} />
-                <Route path="/m/:module" element={<ModuleRoute />} />
-                <Route path="/finance" element={<FinanceRoute />} />
-                <Route path="/history" element={<History />} />
-                <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
-                <Route path="/admin/:section" element={<Admin />} />
-                <Route path="/account" element={<Account />} />
-                <Route path="/login" element={<Navigate to="/" replace />} />
-                <Route path="*" element={<Empty message="Không tìm thấy trang." />} />
-              </Routes>
-            </Suspense>
-          </div>
-        </Layout.Content>
-        <Layout.Footer className="ui-footer">
-          ACT Group · Quản trị gói thầu · {boot?.user.fullName} · Phiên bản {boot?.appVersion}
-        </Layout.Footer>
+        <div className="ui-body" ref={bodyRef}>
+          {updated ? (
+            <Alert
+              className="ui-updated"
+              type="info"
+              showIcon
+              role="status"
+              title={
+                <span>
+                  <strong>Dữ liệu vừa được cập nhật.</strong> Màn hình đã tải lại theo thay đổi mới nhất trên máy chủ.
+                </span>
+              }
+              action={
+                <Button size="small" onClick={() => useStore.setState({ updatedNotice: false })}>
+                  Đã hiểu
+                </Button>
+              }
+            />
+          ) : null}
+          <Layout.Content className="ui-content">
+            <div id="main" className="ui-main">
+              <Suspense fallback={<Loading />}>
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/projects" element={<Catalog />} />
+                  <Route path="/projects/:id" element={<ProjectPage />} />
+                  <Route path="/projects/:id/:tab" element={<ProjectPage />} />
+                  <Route path="/m/:module" element={<ModuleRoute />} />
+                  <Route path="/finance" element={<FinanceRoute />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+                  <Route path="/admin/:section" element={<Admin />} />
+                  <Route path="/account" element={<Account />} />
+                  <Route path="/login" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<Empty message="Không tìm thấy trang." />} />
+                </Routes>
+              </Suspense>
+            </div>
+          </Layout.Content>
+          <Layout.Footer className="ui-footer">
+            ACT Group · Quản trị gói thầu · {boot?.user.fullName} · Phiên bản {boot?.appVersion}
+          </Layout.Footer>
+        </div>
       </Layout>
       {desktop ? null : (
         <Drawer

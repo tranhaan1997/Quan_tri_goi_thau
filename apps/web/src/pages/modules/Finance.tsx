@@ -6,7 +6,7 @@ import { canNow, itemsOf, useStore } from '../../store';
 import { get } from '../../lib/api';
 import { AddButton, useBundle, useView } from '../../components/RegisterPage';
 import { RegisterTable } from '../../components/RegisterTable';
-import { ExportButton } from '../../components/ExportButton';
+import { ExportButton, exportInfo, exportScope } from '../../components/ExportButton';
 import { ProjectLink } from './ModulePage';
 
 export function FinancePage({ p }: { p: Row | null }) {
@@ -34,6 +34,7 @@ export function FinancePage({ p }: { p: Row | null }) {
   const showMoney = (x: number | null) => (x === null ? '—' : vnd(x));
   const margin = (v: number | null) => (v === null ? '—' : vnd(v) + '%');
   const ledgerTypes = view.type ? [view.type] : financeTypes;
+  const scope = exportScope(p ?? (view.scope ? ds.lookup(view.scope) : null));
   type Pnl = (typeof results)[number];
   const cellsOf = (r: Pnl) => [r.revised, r.revenue, r.budget, r.cost, r.budgetGap, r.committed, r.profit, margin(r.margin), r.forecast, r.forecastProfit, margin(r.forecastMargin)];
   const heads = ['Gói thầu', 'HĐ điều chỉnh', 'Doanh thu', 'Ngân sách chi phí', 'Chi phí thực tế', 'Lệch ngân sách dự báo', 'Cam kết chi', 'P&L đã ghi nhận', 'Biên thực tế', 'Ước chi cuối kỳ', 'P&L dự báo', 'Biên dự báo'];
@@ -89,6 +90,7 @@ export function FinancePage({ p }: { p: Row | null }) {
                     [r.project.code + ' · ' + r.project.title, r.revised, r.revenue, r.budget, r.cost, r.budgetGap, r.committed, r.profit, r.margin, r.forecast, r.forecastProfit, r.forecastMargin].map((v, i) => ['c' + i, v ?? '']),
                   ),
                 )}
+                info={scope + ' · Đơn vị đồng, trước VAT.'}
               />
             </TableTools>
           ) : null}
@@ -106,7 +108,7 @@ export function FinancePage({ p }: { p: Row | null }) {
               subtitle={type === 'invoice' ? 'Đơn vị đồng. Chỉ hóa đơn đã xuất được cộng vào công nợ.' : 'Đơn vị đồng, trước VAT.'}
               action={<AddButton type={type} p={p} />}
             >
-              <RegisterTable ds={ds} type={type} rows={rows} crossProject={!p} />
+              <RegisterTable ds={ds} type={type} rows={rows} crossProject={!p} exportInfo={exportInfo(scope, view.query)} />
             </Panel>
           );
         })}

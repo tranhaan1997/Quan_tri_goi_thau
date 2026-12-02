@@ -18,6 +18,7 @@ import { Btn, FilterSelect, Note, Panel, PageHead, ScopeSelect, SearchBox, Stack
 import { canNow, itemsOf, useStore } from '../store';
 import { get } from '../lib/api';
 import { RegisterTable } from './RegisterTable';
+import { exportInfo, exportScope } from './ExportButton';
 import { newRecord, openRecord } from './RecordDialog';
 
 /** Bộ lọc trang (v8 `view`): reset khi chuyển trang (component dựng lại). */
@@ -104,6 +105,11 @@ export function RegisterPage({ type, p, ds, view, setView }: { type: string; p: 
     ds.items.filter((row) => row.type === type && (!view.scope || row.project === view.scope) && matches(ds, row, view)),
   );
   const opts = registerFilterOptions(type);
+  const label = (entries: string[][], value: string) => (value ? entries.find(([v]) => v === value)?.[1] ?? value : undefined);
+  const info = exportInfo(exportScope(p ?? (view.scope ? ds.lookup(view.scope) : null)), view.query, [
+    ['Lọc trạng thái', label(opts.status, view.status)],
+    ['Lọc nhóm', label(opts.kinds, view.group)],
+  ]);
   return (
     <>
       {p ? <Note>{config.help}</Note> : <PageHead title={config.label} subtitle={config.help} action={<AddButton type={type} p={null} />} />}
@@ -115,7 +121,7 @@ export function RegisterPage({ type, p, ds, view, setView }: { type: string; p: 
       </Toolbar>
       <Stack>
         <Panel title={config.label} action={p ? <AddButton type={type} p={p} /> : undefined}>
-          <RegisterTable ds={ds} type={type} rows={rows} crossProject={!p} />
+          <RegisterTable ds={ds} type={type} rows={rows} crossProject={!p} exportInfo={info} />
         </Panel>
         {type === 'tasks' ? <Timeline ds={ds} rows={taskTimelineRows(ds, rows)} /> : null}
       </Stack>

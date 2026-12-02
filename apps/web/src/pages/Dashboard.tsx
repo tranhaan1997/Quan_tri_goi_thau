@@ -2,16 +2,16 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from 'antd';
-import { C, Dataset, catalogFilter, dateText, overdue, registers, tvnd, type DigestAlert, type Row } from '@goithau/shared';
+import { C, Dataset, STAGE_TONES, catalogFilter, dateText, overdue, registers, tvnd, type DigestAlert, type Row } from '@goithau/shared';
 import { Btn, DataTable, Empty, FilterSelect, Icon, IconBtn, Kpi, KpiRow, PageHead, Panel, Pill, ScopeSelect, SearchBox, StagePill, TableTools, Toolbar, Track, type Column } from '../ui';
 import { canNow, useStore } from '../store';
 import { openProjectEditor, openRecord } from '../components/RecordDialog';
 import { useView } from '../components/RegisterPage';
-import { ExportButton } from '../components/ExportButton';
+import { ExportButton, exportInfo, exportScope } from '../components/ExportButton';
 
 const money = (v: number | null | undefined) => (v === null || v === undefined ? '—' : tvnd(v));
 
-export function ProjectTable({ ps }: { ps: Row[] }) {
+export function ProjectTable({ ps, info }: { ps: Row[]; info?: string }) {
   const digests = useStore((s) => s.digests);
   const today = useStore((s) => s.boot?.serverToday ?? '');
   const ds = useMemo(() => new Dataset(ps, today), [ps, today]);
@@ -68,6 +68,8 @@ export function ProjectTable({ ps }: { ps: Row[] }) {
               { header: 'HĐ điều chỉnh (đồng)', key: 'revised', type: 'money' },
             ]}
             rows={ps.map((p) => ({ ...p, stage: C.stages[p.stage], progress: digests[p.id]?.progress?.actual ?? '', revised: digests[p.id]?.financial?.revised ?? '' }))}
+            info={info}
+            tones={ps.map((p) => ({ stage: STAGE_TONES[p.stage], due: overdue(ds, p) ? 'late' : undefined }))}
           />
         </TableTools>
       ) : null}
@@ -154,7 +156,7 @@ export function Dashboard() {
         </Panel>
       </div>
       <Panel title="Danh mục gói thầu" subtitle="Mở từng gói để xem checklist và các mảng nghiệp vụ." action={<ScopeSelect value={view.scope} onChange={(scope) => setView({ scope })} />}>
-        <ProjectTable ps={ps} />
+        <ProjectTable ps={ps} info={exportScope(view.scope ? projects.find((p) => p.id === view.scope) : null)} />
       </Panel>
     </>
   );
@@ -183,7 +185,7 @@ export function Catalog() {
         <FilterSelect label="Giai đoạn" entries={[['', 'Tất cả giai đoạn'], ...C.stages.map((l, i) => [String(i), l] as const)]} value={view.status} onChange={(status) => setView({ status })} />
       </Toolbar>
       <Panel title="Gói thầu">
-        <ProjectTable ps={ps} />
+        <ProjectTable ps={ps} info={exportInfo(exportScope(null), view.query, [['Giai đoạn', view.status ? C.stages[Number(view.status)] : undefined]])} />
       </Panel>
     </>
   );

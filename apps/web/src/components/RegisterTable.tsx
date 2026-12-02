@@ -23,6 +23,7 @@ import {
   sum,
   taskLabel,
   taskStats,
+  tone,
   validLink,
   virtualKeys,
   vnd,
@@ -33,7 +34,7 @@ import {
 import { DataTable, IconBtn, Pill, TableTools, TextBtn, Track, type Column } from '../ui';
 import { canNow, useStore } from '../store';
 import { openRecord } from './RecordDialog';
-import { ExportButton } from './ExportButton';
+import { ExportButton, exportScope } from './ExportButton';
 
 /** Nhãn cột theo loại (v8 `registerTable`). */
 export function columnLabelsFor(type: string): Record<string, string> {
@@ -52,12 +53,16 @@ export function columnLabelsFor(type: string): Record<string, string> {
   return labels;
 }
 
-/** Một ô bảng: nội dung + lớp của ô (`ui-late` quá hạn, `ui-num`, …). Văn bản trong ô giữ nguyên như v8. */
+/**
+ * Một ô bảng: nội dung + lớp của ô (`ui-late` quá hạn, `ui-num`, …) + màu nhãn trạng thái (`tone`, dùng cho xuất Excel T22).
+ * Văn bản trong ô giữ nguyên như v8.
+ */
 export interface Cell {
   node: ReactNode;
   cls?: string;
+  tone?: string;
 }
-const cell = (node: ReactNode, cls?: string): Cell => ({ node, cls });
+const cell = (node: ReactNode, cls?: string, toneKey?: string): Cell => ({ node, cls, tone: toneKey });
 const LinkCell = ({ url }: { url: unknown }) =>
   validLink(url) ? (
     <a className="ui-link" href={String(url)} target="_blank" rel="noopener noreferrer">
@@ -85,13 +90,9 @@ function extendedCell(ds: Dataset, row: Row, key: string): Cell | null {
   if (key === 'owner' && row.ownerId) return cell(shortRow(ds.lookup(row.ownerId)));
   if (row.type === 'resources' && ['ready', 'gap', 'status'].includes(key)) {
     const value = resourceData(ds, row)[key as 'ready' | 'gap' | 'status'];
-    return cell(
-      key === 'status' ? (
-        <Pill value={value} color={value === resourceStates[2] ? 'green' : value === resourceStates[1] ? 'amber' : 'gray'} />
-      ) : (
-        vnd(value as number) + ' ' + (row.unit || '')
-      ),
-    );
+    if (key !== 'status') return cell(vnd(value as number) + ' ' + (row.unit || ''));
+    const color = value === resourceStates[2] ? 'green' : value === resourceStates[1] ? 'amber' : 'gray';
+    return cell(<Pill value={value} color={color} />, undefined, color);
   }
   if (key === 'weightShare') {
     const value = weightShare(ds, row);
@@ -101,7 +102,7 @@ function extendedCell(ds: Dataset, row: Row, key: string): Cell | null {
   if (row.type === 'tasks' && ['plan', 'actual', 'status', 'due'].includes(key)) {
     const s = taskStats(ds, row);
     if (key === 'due') return cell(dateText(s.due));
-    if (key === 'status') return cell(<Pill value={taskLabel(s)} />);
+    if (key === 'status') return cell(<Pill value={taskLabel(s)} />, undefined, tone(taskLabel(s)));
     const pct = Math.min(100, Math.round(s[key as 'plan' | 'actual']));
     return cell(
       <>
@@ -144,14 +145,14 @@ export function valueCell(ds: Dataset, row: Row, key: string, crossProject: bool
     case 'status':
     case 'priority':
     case 'result':
-      return cell(value ? <Pill value={value} /> : '—');
+      return cell(value ? <Pill value={value} /> : '—', undefined, value ? tone(value) : undefined);
     case 'link':
       return cell(<LinkCell url={value} />, 'ui-nowrap');
     case 'needed':
     case 'ready':
       return cell(vnd(num(value)) + ' ' + (row.unit ?? ''), 'ui-num');
     case 'gap':
-      return cell(gap(ds, row) > 0 ? <Pill value={vnd(gap(ds, row)) + ' ' + (row.unit || '')} color="amber" /> : '0', 'ui-num');
+      return gap(ds, row) > 0 ? cell(<Pill value={vnd(gap(ds, row)) + ' ' + (row.unit || '')} color="amber" />, 'ui-num', 'amber') : cell('0', 'ui-num');
     case 'plan':
       return cell(num(value) + '%', 'ui-num');
     case 'actual':
@@ -201,7 +202,33 @@ export function exportValue(ds: Dataset, row: Row, key: string): unknown {
   return row[key] ?? '';
 }
 
-export function RegisterTable({ ds, type, rows, crossProject = false, exportName, size }: { ds: Dataset; type: string; rows: Row[]; crossProject?: boolean; exportName?: string; size?: 'small' }) {
+/** Màu xuất Excel của một ô: nhãn trạng thái như trên màn hình, ngày quá hạn chữ đỏ. */
+const exportTone = (c: Cell | undefined) => c?.tone ?? (c?.cls?.split(' ').includes('ui-late') ? 'late' : undefined);
+
+/** Phạm vi mặc định của tệp xuất: mọi dòng cùng một gói → gói đó, ngược lại "Tất cả gói thầu". */
+function defaultExportInfo(ds: Dataset, rows: Row[]) {
+  const ids = new Set(rows.map((r) => r.project));
+  return exportScope(ids.size === 1 ? ds.lookup([...ids][0]) : null);
+}
+
+export function RegisterTable({
+  ds,
+  type,
+  rows,
+  crossProject = false,
+  exportName,
+  exportInfo,
+  size,
+}: {
+  ds: Dataset;
+  type: string;
+  rows: Row[];
+  crossProject?: boolean;
+  exportName?: string;
+  /** Dòng phạm vi · bộ lọc của tệp Excel (mặc định theo gói của các dòng). */
+  exportInfo?: string;
+  size?: 'small';
+}) {
   const config = registers[type]!;
   const labels = columnLabelsFor(type);
   const fileCounts = useStore((s) => s.fileCounts);
@@ -246,6 +273,8 @@ export function RegisterTable({ ds, type, rows, crossProject = false, exportName
             name={exportName ?? config.label}
             columns={config.columns.map((k) => ({ header: labels[k] ?? k, key: k, type: fieldsOf(type).find((f) => f.key === k)?.type ?? (['plan', 'actual', 'weightShare', 'cumulative', 'gap', 'gross', 'balance', 'variance'].includes(k) ? 'quantity' : 'text') }))}
             rows={rows.map((r) => Object.fromEntries(config.columns.map((k) => [k, exportValue(ds, r, k)])))}
+            info={exportInfo ?? defaultExportInfo(ds, rows)}
+            tones={rows.map((r) => Object.fromEntries(config.columns.map((k) => [k, exportTone(cells.get(r.id)?.[k])])))}
           />
         </TableTools>
       ) : null}
