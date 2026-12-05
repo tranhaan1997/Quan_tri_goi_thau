@@ -27,6 +27,9 @@
 4. **Lưu ý quan trọng**: Prisma không biểu diễn được các chỉ mục viết tay sau, nên mỗi lần `migrate dev` sẽ **đề xuất xóa** chúng — **xóa các dòng `DROP INDEX` đó** khỏi migration mới:
    `users_email_lower_key`, `user_project_roles_unique` (NULLS NOT DISTINCT), `audit_logs_search_trgm` (GIN trigram), `bid_packages_code_norm_active_key` (partial).
    CHECK và trigger Prisma không quản lý nên không bị đề xuất xóa. `migrate dev` có thể dừng chờ nhập khi phát hiện lệch — dùng `--create-only` rồi `migrate deploy`.
+   Môi trường không tương tác (agent, script): `migrate dev --create-only` từ chối chạy khi có cảnh báo (vd. thêm ràng buộc duy nhất) → trên CSDL dev
+   đã khớp lịch sử (`prisma migrate status`), sinh SQL bằng `prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`
+   vào `prisma/migrations/<yyyymmddhhmmss>_<tên>/migration.sql`, rồi làm như trên (bỏ `DROP INDEX` chỉ mục viết tay, thêm SQL tay) và `migrate deploy` (T23).
 5. CI: `corepack pnpm codegen && git diff --exit-code` (sinh lại phải không đổi); `node tools/schema-extract/extract.mjs --check`.
 - **Không sửa migration đã áp dụng** ở môi trường dùng chung (kể cả chú thích — đổi checksum). Migration phải chạy được trên dữ liệu có sẵn; thay đổi phá vỡ dùng **expand/contract** (thêm cột → chuyển dữ liệu → đổi code → bỏ cột ở bản sau) vì `api` chạy `prisma migrate deploy` lúc khởi động với 2 bản.
 

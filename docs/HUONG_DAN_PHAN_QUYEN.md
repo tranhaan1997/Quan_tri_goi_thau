@@ -69,6 +69,21 @@
 - Chỉ quản trị hệ thống sửa định nghĩa vai trò và vai trò mặc định của người tạo gói.
 - Thông điệp: "Không tự sửa quyền của mình.", "Vai trò có quyền vượt quá quyền của bạn tại gói thầu này.", "Không bỏ vai trò của quản trị hệ thống."
 
+## 5a. Người dùng đăng nhập SSO qua AMS (T23)
+- AMS chỉ **xác thực** (đăng nhập một lần); việc ai được vào phần mềm và thấy gì vẫn do **vai trò và cờ hệ thống trong phần mềm** quyết định.
+- Thêm người dùng: Quản trị › Người dùng › **Thêm từ AMS** → thẻ **Tìm trên AMS** (gõ tối thiểu 3 ký tự: họ tên, mã NV, email, phòng ban)
+  → **Thêm**; phần mềm mở ngay **Gán vai trò** cho người vừa thêm. Không tìm được trên AMS (hoặc quản trị đăng nhập bằng mật khẩu) → thẻ
+  **Thêm theo mã nhân viên**: tài khoản tự gắn với AMS ở lần đăng nhập SSO đầu tiên của nhân viên có mã đó.
+- **Được vào phần mềm** khi tài khoản đang Hoạt động và có ít nhất một trong: *Quản trị hệ thống*, *Được tạo gói thầu*, một vai trò có quyền
+  **Xem** (ở một gói hoặc "Tất cả gói thầu"). Vai trò không có quyền nào không tính.
+- Người chưa được thêm hoặc chưa được phân quyền đăng nhập SSO sẽ thấy "Bạn không có quyền truy cập phần mềm Quản trị gói thầu." và hướng
+  dẫn liên hệ quản trị. Tra cứu: Quản trị › **Nhật ký hệ thống**, thao tác **"Đăng nhập SSO bị từ chối"** — chi tiết ghi họ tên, mã NV, mã AMS
+  và lý do (Chưa được thêm vào phần mềm / Chưa được phân quyền / Tài khoản đang bị khóa). Lần gắn tài khoản chờ ghi **"Gắn tài khoản AMS"**.
+- Quyền chỉ kiểm khi đăng nhập: gỡ hết vai trò của người đang làm việc thì họ không còn thấy gói nào; muốn chặn ngay thì **Khóa** tài khoản
+  (thu hồi mọi phiên).
+- Tài khoản SSO không gắn với tài khoản mật khẩu cũ dù trùng email; gắn nhầm người → **Gỡ gắn AMS** (người đó bị đăng xuất, tài khoản tự gắn
+  lại ở lần đăng nhập SSO tiếp theo của nhân viên có mã NV đang ghi). Chi tiết vận hành: `docs/VAN_HANH.md` mục 11.
+
 ## 6. Cần chỉnh riêng cho một người?
 Không có bảng ngoại lệ từng ô (§13 #17). Tạo vai trò riêng (sao chép vai trò gần nhất rồi sửa lưới) và gán cho người đó ở gói cần thiết.
 

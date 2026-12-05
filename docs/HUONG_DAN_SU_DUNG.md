@@ -5,11 +5,17 @@
 > cần đăng nhập, mỗi người chỉ thấy gói và phân hệ được phân quyền (xem `HUONG_DAN_PHAN_QUYEN.md`).
 
 ## 1. Đăng nhập và tài khoản
-- Mở địa chỉ hệ thống → trang **Đăng nhập** (`/login`): nhập email hoặc tên đăng nhập (vd. `admin`) và mật khẩu.
+- Mở địa chỉ hệ thống → trang **Đăng nhập** (`/login`).
+- **Đăng nhập bằng tài khoản AMS (SSO)** (khi máy chủ bật SSO — T23): bấm nút này → trang đăng nhập AMS (đã đăng nhập AMS thì vào thẳng)
+  → quay lại đúng trang đang mở. Gặp "Bạn không có quyền truy cập phần mềm Quản trị gói thầu." nghĩa là tài khoản AMS chưa được thêm vào
+  phần mềm hoặc chưa được phân quyền → liên hệ quản trị hệ thống; muốn dùng tài khoản AMS khác thì bấm **Đăng nhập bằng tài khoản AMS khác**.
+  Tài khoản SSO không có mật khẩu trong phần mềm (đổi mật khẩu tại AMS). **Đăng xuất** đăng xuất luôn khỏi AMS.
+- **Đăng nhập bằng mật khẩu** (tài khoản nội bộ; khi SSO bật thì bấm "Đăng nhập bằng mật khẩu" dưới nút SSO để mở biểu mẫu): nhập email hoặc
+  tên đăng nhập (vd. `admin`) và mật khẩu.
 - Lần đầu (hoặc sau khi quản trị đặt lại mật khẩu) phải **đổi mật khẩu tạm**: mật khẩu mới tối thiểu 8 ký tự.
 - Sai mật khẩu 5 lần trong 15 phút → tài khoản tạm khóa 15 phút ("Đăng nhập sai quá nhiều lần…").
 - Phiên tự hết hạn sau 30 ngày không sử dụng.
-- Menu người dùng (góc trên phải) → **Tài khoản** (`/account`): xem thông tin, đổi mật khẩu (các phiên đăng nhập khác bị đăng xuất), đăng xuất các thiết bị khác, **Đăng xuất**.
+- Menu người dùng (góc trên phải) → **Tài khoản** (`/account`): xem thông tin, đổi mật khẩu (các phiên đăng nhập khác bị đăng xuất; tài khoản SSO không có mục này), đăng xuất các thiết bị khác, **Đăng xuất**.
 
 ## 2. Thao tác chung
 - **Tìm nhanh `Ctrl+K`**: gõ mã/tên gói hoặc tên trang để mở nhanh (chỉ trong dữ liệu được phép).
@@ -96,4 +102,4 @@ Bảng hiển thị biểu tượng số tệp. Trường "Liên kết hồ sơ 
 Lọc gói, tìm không dấu; cột Thời điểm (giờ Việt Nam) · Gói thầu · Thao tác · Chi tiết · **Người thực hiện**; mở dòng để xem trước/sau. Chỉ hiện thao tác thuộc phân hệ bạn được xem.
 
 ## 9. Quản trị (`/admin/*` — chỉ quản trị hệ thống)
-Người dùng · Vai trò & quyền · Ma trận hiệu lực · Nhật ký hệ thống · Thùng rác · Cài đặt. Xem `HUONG_DAN_PHAN_QUYEN.md` và `VAN_HANH.md` §9.
+Người dùng (thêm người dùng SSO bằng **Thêm từ AMS**) · Vai trò & quyền · Ma trận hiệu lực · Nhật ký hệ thống · Thùng rác · Cài đặt. Xem `HUONG_DAN_PHAN_QUYEN.md` (mục 5a — người dùng SSO) và `VAN_HANH.md` §9, §11.

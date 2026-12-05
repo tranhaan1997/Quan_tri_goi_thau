@@ -143,6 +143,27 @@ node_modules/.bin/vite
 
 Có `pnpm-lock.yaml` mới thì chạy lại `corepack pnpm install` ở thư mục gốc trước.
 
+### Đăng nhập SSO ở máy dev (AMS giả lập)
+
+Mặc định SSO tắt (`SSO_CLIENT_ID` trống) — chỉ đăng nhập mật khẩu. Muốn thử SSO (quyết định T23) không cần AMS thật:
+
+```bash
+# Cửa sổ 3 — AMS giả lập: http://127.0.0.1:3299/Api/, client GOITHAU_DEV, 6 người dùng mẫu (apps/api/test/fake-ams.ts)
+cd apps/api && node_modules/.bin/tsx test/fake-ams-server.ts
+```
+
+Trong cửa sổ API, trước `tsx src/main.ts` (sau `source infra/.env`):
+
+```bash
+export SSO_CLIENT_ID=GOITHAU_DEV AMS_API_URL=http://127.0.0.1:3299/Api/
+export SSO_REDIRECT_URI=http://localhost:5173/api/auth/sso/callback
+export SSO_TOKEN_KEY=$(openssl rand -base64 32)
+```
+
+Trang đăng nhập hiện nút "Đăng nhập bằng tài khoản AMS (SSO)" → trang chọn người dùng mẫu của AMS giả lập. Tạo quản trị SSO đầu tiên: đăng nhập
+`ADMIN_EMAIL` bằng mật khẩu → Quản trị › Người dùng › Thêm từ AMS › Thêm theo mã nhân viên `ACT001`, tích Quản trị hệ thống → đăng xuất →
+SSO bằng "Nguyễn Văn Quản Trị". Với AMS thật: đăng ký client và đặt biến theo [`docs/VAN_HANH.md`](docs/VAN_HANH.md) mục 11.
+
 ### Dừng
 
 Ctrl+C ở cửa sổ API và cửa sổ Vite. Dữ liệu nằm trong volume Docker, lần sau `up -d postgres` là dùng tiếp:
@@ -171,7 +192,7 @@ docker compose --env-file infra/.env -f infra/docker-compose.yml stop postgres
 | Typecheck | `corepack pnpm typecheck` | |
 | Codegen ổn định | `corepack pnpm codegen && git diff --exit-code` | Sinh lại phải không đổi |
 | Web unit + so khớp giao diện với v8 | `cd apps/web && node_modules/.bin/vitest run` | `parity.test.tsx` so từng ô bảng với HTML của `registerTable` v8 |
-| E2E | `cd apps/web && node_modules/.bin/playwright test` | Tự chạy API :3200 + Vite :5273 trên CSDL `goithau_e2e_test` (`E2E_DATABASE_URL`); dùng Chrome cài sẵn (`PW_CHANNEL`). Trước mỗi lần phát hành |
+| E2E | `cd apps/web && node_modules/.bin/playwright test` | Tự chạy API :3200 + Vite :5273 + AMS giả lập :3299 (SSO) trên CSDL `goithau_e2e_test` (`E2E_DATABASE_URL`); dùng Chrome cài sẵn (`PW_CHANNEL`). Trước mỗi lần phát hành |
 | Hiệu năng | `cd apps/api && DATABASE_URL=…/goithau_perf_test node_modules/.bin/tsx test/perf.ts` | 100 gói / 30.000 báo cáo ngày; ngưỡng PLAN §10.1 |
 
 Triển khai, sao lưu, khôi phục: [`docs/VAN_HANH.md`](docs/VAN_HANH.md). Quy tắc phát triển: [`docs/QUY_TAC_PHAT_TRIEN.md`](docs/QUY_TAC_PHAT_TRIEN.md).
