@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AccessService } from './common/access';
+import { AmsService } from './common/ams';
 import { AuditService, AuthGuard, PermVersionInterceptor, SessionService } from './common/core';
 import { AllExceptionsFilter } from './common/errors';
 import { PrismaService } from './common/prisma.service';
@@ -19,7 +20,7 @@ import { FilesModule } from './modules/files.module';
 import { JobsModule } from './modules/jobs.module';
 import { HealthController } from './modules/health.controller';
 
-const shared = [PrismaService, AccessService, SessionService, AuditService, DomainService, WriteService, StorageService];
+const shared = [PrismaService, AccessService, SessionService, AuditService, DomainService, WriteService, StorageService, AmsService];
 
 @Global()
 @Module({ providers: shared, exports: shared })

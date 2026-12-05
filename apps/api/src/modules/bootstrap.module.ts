@@ -36,6 +36,8 @@ export class BootstrapController {
         id: actor.userId,
         email: actor.email,
         fullName: actor.fullName,
+        authSource: actor.authSource,
+        employeeCode: actor.employeeCode,
         isSystemAdmin: actor.isSystemAdmin,
         canCreateProject: actor.canCreateProject,
         mustChangePassword: actor.mustChangePassword,

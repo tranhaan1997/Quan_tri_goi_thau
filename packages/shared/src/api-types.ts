@@ -41,7 +41,18 @@ export interface UserLite {
 
 export interface BootstrapResponse {
   success: true;
-  user: { id: string; email: string; fullName: string; isSystemAdmin: boolean; canCreateProject: boolean; mustChangePassword: boolean };
+  user: {
+    id: string;
+    email: string;
+    fullName: string;
+    /** Kiểu tài khoản (T23): 'password' = đăng nhập mật khẩu nội bộ, 'sso' = đăng nhập qua AMS. */
+    authSource: 'password' | 'sso';
+    /** Mã nhân viên AMS (tài khoản SSO). */
+    employeeCode: string | null;
+    isSystemAdmin: boolean;
+    canCreateProject: boolean;
+    mustChangePassword: boolean;
+  };
   serverToday: string;
   permVersion: number;
   permissions: PermissionMap;

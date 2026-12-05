@@ -12,7 +12,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { normalized } from '@goithau/shared';
-import { AccessService, type Actor } from './access';
+import { AccessService, type Actor, type AuthSource } from './access';
+import { openToken, sealToken } from './ams';
 import { AppError, unauthorized } from './errors';
 import { PrismaService, type Tx } from './prisma.service';
 
@@ -20,6 +21,14 @@ export const SESSION_COOKIE = 'goithau_session';
 export const CSRF_HEADER = 'x-goithau-csrf';
 export const sha256 = (s: string | Buffer) => createHash('sha256').update(s).digest('hex');
 export type RequestWithActor = Request & { actor: Actor };
+/** Request đã qua AuthGuard: băm token phiên và phương thức đăng nhập của phiên (T23). */
+export type SessionRequest = Request & { actor?: Actor; sessionHash?: string; sessionAuthMethod?: AuthSource };
+
+export interface SessionOptions {
+  authMethod?: AuthSource;
+  /** Access token AMS — chỉ truyền cho quản trị hệ thống đăng nhập SSO; lưu dạng mã hóa (AAD = token_hash của phiên). */
+  amsToken?: { token: string; expiresAt: Date } | null;
+}
 
 /* ───────────────────────── Phiên đăng nhập ───────────────────────── */
 
@@ -36,11 +45,22 @@ export class SessionService {
     return Number.isFinite(h) && h > 0 ? h * 3600_000 : 0;
   }
 
-  async create(userId: string, ip?: string, userAgent?: string): Promise<string> {
+  async create(userId: string, ip?: string, userAgent?: string, opts: SessionOptions = {}): Promise<string> {
     const token = randomBytes(32).toString('hex');
+    const tokenHash = sha256(token);
     const max = SessionService.maxAgeMs();
+    const sealed = opts.amsToken ? sealToken(opts.amsToken.token, tokenHash) : null;
     await this.prisma.session.create({
-      data: { tokenHash: sha256(token), userId, ip, userAgent: userAgent?.slice(0, 300), expiresAt: max ? new Date(Date.now() + max) : null },
+      data: {
+        tokenHash,
+        userId,
+        ip,
+        userAgent: userAgent?.slice(0, 300),
+        expiresAt: max ? new Date(Date.now() + max) : null,
+        authMethod: opts.authMethod ?? 'password',
+        amsToken: sealed,
+        amsTokenExpiresAt: sealed && opts.amsToken ? opts.amsToken.expiresAt : null,
+      },
     });
     return token;
   }
@@ -49,7 +69,15 @@ export class SessionService {
     await this.prisma.session.updateMany({ where: { tokenHash: sha256(token), revokedAt: null }, data: { revokedAt: new Date() } });
   }
 
-  async resolve(token: string | undefined): Promise<{ actor: Actor; tokenHash: string }> {
+  /** Access token AMS đã giải mã của phiên; null khi phiên không lưu token (hoặc thiếu/sai SSO_TOKEN_KEY). */
+  async amsTokenOf(tokenHash: string): Promise<{ token: string; expiresAt: Date | null } | null> {
+    const s = await this.prisma.session.findUnique({ where: { tokenHash }, select: { amsToken: true, amsTokenExpiresAt: true } });
+    if (!s?.amsToken) return null;
+    const token = openToken(s.amsToken, tokenHash);
+    return token ? { token, expiresAt: s.amsTokenExpiresAt } : null;
+  }
+
+  async resolve(token: string | undefined): Promise<{ actor: Actor; tokenHash: string; authMethod: AuthSource }> {
     if (!token) throw unauthorized();
     const s = await this.prisma.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });
     if (!s || s.revokedAt) throw unauthorized();
@@ -60,7 +88,7 @@ export class SessionService {
       void this.prisma.session
         .update({ where: { tokenHash: s.tokenHash }, data: { lastSeenAt: new Date(), expiresAt: max ? new Date(Date.now() + max) : null } })
         .catch(() => undefined);
-    return { actor: await this.access.actorFor(s.user), tokenHash: s.tokenHash };
+    return { actor: await this.access.actorFor(s.user), tokenHash: s.tokenHash, authMethod: s.authMethod === 'sso' ? 'sso' : 'password' };
   }
 }
 
@@ -77,14 +105,15 @@ export class AuthGuard implements CanActivate {
     @Inject(Reflector) private readonly reflector: Reflector,
   ) {}
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    const req = ctx.switchToHttp().getRequest<Request & { actor?: Actor; sessionHash?: string }>();
+    const req = ctx.switchToHttp().getRequest<SessionRequest>();
     // CSRF: mọi request ghi phải có header tùy chỉnh (trình duyệt không gửi chéo site khi không có CORS)
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers[CSRF_HEADER] !== '1')
       throw new AppError('Yêu cầu không hợp lệ (thiếu mã chống CSRF).', 403, 'CSRF');
     if (this.reflector.getAllAndOverride<boolean>(PUBLIC_KEY, [ctx.getHandler(), ctx.getClass()])) return true;
-    const { actor, tokenHash } = await this.sessions.resolve(req.cookies?.[SESSION_COOKIE]);
+    const { actor, tokenHash, authMethod } = await this.sessions.resolve(req.cookies?.[SESSION_COOKIE]);
     req.actor = actor;
     req.sessionHash = tokenHash;
+    req.sessionAuthMethod = authMethod;
     if (actor.mustChangePassword && !this.reflector.getAllAndOverride<boolean>(ALLOW_PENDING_KEY, [ctx.getHandler(), ctx.getClass()]))
       throw new AppError('Vui lòng đổi mật khẩu tạm trước khi sử dụng hệ thống.', 403, 'MUST_CHANGE_PASSWORD');
     return true;

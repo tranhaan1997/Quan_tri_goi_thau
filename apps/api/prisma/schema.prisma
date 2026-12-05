@@ -11,12 +11,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Người dùng nội bộ (email + mật khẩu argon2id). Không xóa — chỉ khóa.
+/// Người dùng nội bộ. Không xóa — chỉ khóa. Hai kiểu (T23): 'password' (email/tên đăng nhập + mật khẩu argon2id) và
+/// 'sso' (đăng nhập qua AMS, không có mật khẩu; gắn AMS bằng sso_subject = OPER_ID, hoặc chờ gắn theo employee_code).
 model User {
   id                 String    @id @db.Uuid
   email              String    @db.VarChar(320)
   fullName           String    @map("full_name") @db.VarChar(200)
-  passwordHash       String    @map("password_hash") @db.VarChar(500)
+  passwordHash       String?   @map("password_hash") @db.VarChar(500)
+  authSource         String    @default("password") @map("auth_source") @db.VarChar(10)
+  ssoSubject         String?   @unique @map("sso_subject") @db.VarChar(100)
+  employeeCode       String?   @unique @map("employee_code") @db.VarChar(50)
+  department         String?   @db.VarChar(300)
   status             String    @default("Hoạt động") @db.VarChar(20)
   isSystemAdmin      Boolean   @default(false) @map("is_system_admin")
   canCreateProject   Boolean   @default(false) @map("can_create_project")
@@ -101,16 +106,21 @@ model User {
   @@map("users")
 }
 
+/// Phiên đăng nhập. auth_method: 'password' | 'sso' (T23). ams_token: access token AMS đã mã hóa (AES-256-GCM,
+/// khóa SSO_TOKEN_KEY) — chỉ lưu cho quản trị hệ thống đăng nhập SSO, dùng để tìm người dùng trên AMS.
 model Session {
-  tokenHash  String    @id @map("token_hash") @db.VarChar(64)
-  userId     String    @map("user_id") @db.Uuid
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
-  expiresAt  DateTime? @map("expires_at") @db.Timestamptz(6)
-  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
-  ip         String?   @db.VarChar(100)
-  userAgent  String?   @map("user_agent") @db.VarChar(300)
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String    @id @map("token_hash") @db.VarChar(64)
+  userId            String    @map("user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt        DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt         DateTime? @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  ip                String?   @db.VarChar(100)
+  userAgent         String?   @map("user_agent") @db.VarChar(300)
+  authMethod        String    @default("password") @map("auth_method") @db.VarChar(10)
+  amsToken          String?   @map("ams_token")
+  amsTokenExpiresAt DateTime? @map("ams_token_expires_at") @db.Timestamptz(6)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("sessions")

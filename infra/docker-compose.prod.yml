@@ -32,6 +32,12 @@ x-api: &api
     APP_VERSION: ${APP_VERSION:-0.1.0}
     # CHỈ staging/đào tạo: cố định "hôm nay". Production để trống.
     APP_TODAY: ${APP_TODAY:-}
+    # Đăng nhập SSO qua AMS (T23). SSO_CLIENT_ID trống = tắt SSO
+    SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}
+    AMS_API_URL: ${AMS_API_URL:-https://ams.vienthongact.vn/Api/}
+    SSO_REDIRECT_URI: ${SSO_REDIRECT_URI:-}
+    SSO_TOKEN_KEY: ${SSO_TOKEN_KEY:-}
+    PASSWORD_LOGIN_ENABLED: ${PASSWORD_LOGIN_ENABLED:-true}
     # Đợt 2 — email nhắc hạn (chưa bật)
     MAIL_ENABLED: ${MAIL_ENABLED:-false}
     MAIL_DAILY_LIMIT: ${MAIL_DAILY_LIMIT:-300}

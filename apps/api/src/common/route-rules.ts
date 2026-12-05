@@ -27,6 +27,11 @@ const m = (module: ModuleKey | 'fromType', action: Action, scope: 'project' | 'a
 export const ROUTE_RULES: Record<string, RouteRule> = {
   'GET /api/health': { kind: 'public' },
   'POST /api/auth/login': { kind: 'public' },
+  // Đăng nhập SSO qua AMS (T23): bắt đầu → AMS → callback; đăng xuất chuyển sang AMS. Lỗi callback → redirect /?sso_error=…
+  'GET /api/auth/options': { kind: 'public' },
+  'GET /api/auth/sso/login': { kind: 'public' },
+  'GET /api/auth/sso/callback': { kind: 'public' },
+  'GET /api/auth/sso/logout': { kind: 'public' },
   'POST /api/auth/logout': { kind: 'auth' },
   'GET /api/auth/me': { kind: 'auth' },
   'POST /api/auth/change-password': { kind: 'auth' },
@@ -73,6 +78,9 @@ export const ROUTE_RULES: Record<string, RouteRule> = {
   'POST /api/admin/users/:id/reset-password': { kind: 'admin' },
   'POST /api/admin/users/:id/lock': { kind: 'admin' },
   'POST /api/admin/users/:id/unlock': { kind: 'admin' },
+  'GET /api/admin/sso/operators': { kind: 'admin' },
+  'POST /api/admin/users/sso': { kind: 'admin' },
+  'POST /api/admin/users/:id/sso-unbind': { kind: 'admin' },
   'GET /api/admin/roles': { kind: 'admin' },
   'POST /api/admin/roles': { kind: 'admin' },
   'PUT /api/admin/roles/:id': { kind: 'admin' },

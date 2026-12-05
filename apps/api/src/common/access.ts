@@ -3,15 +3,30 @@ import { can, canSeeProject, mergePerms, MODULE_KEYS, normalizePerm, type Action
 import { PrismaService, type Tx } from './prisma.service';
 import { forbidden, notFound } from './errors';
 
+/** Kiểu tài khoản / phương thức đăng nhập của phiên (T23). */
+export type AuthSource = 'password' | 'sso';
+
 export interface Actor extends ActorPerms {
   userId: string;
   email: string;
   fullName: string;
+  authSource: AuthSource;
+  employeeCode: string | null;
   mustChangePassword: boolean;
   permVersion: number;
 }
 
-type UserLike = { id: string; email: string; fullName: string; isSystemAdmin: boolean; canCreateProject: boolean; mustChangePassword: boolean; permVersion: number };
+type UserLike = {
+  id: string;
+  email: string;
+  fullName: string;
+  authSource: string;
+  employeeCode: string | null;
+  isSystemAdmin: boolean;
+  canCreateProject: boolean;
+  mustChangePassword: boolean;
+  permVersion: number;
+};
 
 /** Lưới quyền của vai trò từ các dòng role_permissions. */
 export function gridOf(rows: { module: string; canView: boolean; canEdit: boolean; canDelete: boolean; canAdvance: boolean }[]) {
@@ -48,6 +63,8 @@ export class AccessService {
       userId: user.id,
       email: user.email,
       fullName: user.fullName,
+      authSource: user.authSource === 'sso' ? 'sso' : 'password',
+      employeeCode: user.employeeCode,
       isSystemAdmin: user.isSystemAdmin,
       canCreateProject: user.canCreateProject || user.isSystemAdmin,
       mustChangePassword: user.mustChangePassword,

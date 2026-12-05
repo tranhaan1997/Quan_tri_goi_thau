@@ -37,7 +37,7 @@ beforeAll(() => {
   ds = new Dataset(o.items(), TODAY);
   useStore.setState({
     status: 'ready',
-    boot: { success: true, user: { id: 'u', email: 'a@b', fullName: 'A', isSystemAdmin: true, canCreateProject: true, mustChangePassword: false }, serverToday: TODAY, permVersion: 1, permissions: {}, users: [], appVersion: 'test' },
+    boot: { success: true, user: { id: 'u', email: 'a@b', fullName: 'A', authSource: 'password', employeeCode: null, isSystemAdmin: true, canCreateProject: true, mustChangePassword: false }, serverToday: TODAY, permVersion: 1, permissions: {}, users: [], appVersion: 'test' },
     projects: ds.projects(),
   });
 });
