@@ -14,7 +14,7 @@ import { MODULE_KEYS, groups, normalized, shortRow, type ModuleKey } from '@goit
 import { DialogHost, Empty, Icon, Loading, Toast } from './ui';
 import { canNow, refreshAll, useStore } from './store';
 import { post } from './lib/api';
-import { Account, ForceChangePassword, Login } from './pages/Login';
+import { Account, ForceChangePassword, Login, clearSsoError, logout, readSsoError, ssoErrorMessage } from './pages/Login';
 import { Catalog, Dashboard } from './pages/Dashboard';
 import { NAV, tabLabel } from './lib/nav';
 import { NAV_COLORS } from './theme';
@@ -147,17 +147,14 @@ function UserMenu({ compact }: { compact: boolean }) {
       placement="bottomRight"
       menu={{
         items: [
-          { key: 'account', label: 'Tài khoản & đổi mật khẩu' },
+          { key: 'account', label: boot?.user.authSource === 'sso' ? 'Tài khoản' : 'Tài khoản & đổi mật khẩu' },
           { type: 'divider' },
           { key: 'logout', label: 'Đăng xuất', danger: true },
         ],
         onClick: ({ key }) => {
           if (key === 'account') navigate('/account');
-          else
-            void post('/auth/logout').finally(() => {
-              useStore.setState({ status: 'login', boot: null, bundles: {}, projects: [] });
-              navigate('/');
-            });
+          // phiên SSO: máy chủ trả ssoLogoutUrl → điều hướng toàn trang để đăng xuất luôn khỏi AMS (T23)
+          else void logout(() => navigate('/'));
         },
       }}
     >
@@ -366,6 +363,13 @@ function Shell() {
 export default function App() {
   const status = useStore((s) => s.status);
   const load = useStore((s) => s.load);
+  // Lỗi SSO khi vẫn còn phiên (vd. "Làm mới phiên AMS" thất bại): báo bằng thông báo ngắn rồi bỏ khỏi địa chỉ
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const message = ssoErrorMessage(readSsoError());
+    clearSsoError();
+    if (message) useStore.getState().toast(message, 'error');
+  }, [status]);
   useEffect(() => {
     load().catch(() => useStore.getState().toast('Không kết nối được máy chủ.', 'error'));
     const onError = (e: ErrorEvent) => void post('/client-errors', { message: e.message, stack: e.error?.stack, url: location.href }).catch(() => undefined);

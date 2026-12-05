@@ -977,6 +977,43 @@ body {
   display: block;
   color: var(--ui-muted);
 }
+/* Đăng nhập SSO qua AMS (T23): nút SSO là chính, biểu mẫu mật khẩu thu gọn bên dưới */
+.ui-login-alert {
+  margin-bottom: 16px;
+}
+.ui-login-alert-text {
+  margin: 0 0 8px;
+}
+.ui-login-sso {
+  display: grid;
+  gap: 4px;
+}
+.ui-login-password {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ui-line);
+}
+
+/* Quản trị: người dùng SSO, thêm người dùng từ AMS (T23) */
+.ui-sso-tag {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.ui-ams-search {
+  display: grid;
+  gap: 12px;
+}
+.ui-search.ui-ams-input {
+  width: 100%;
+}
+.ui-ams-hint {
+  margin: 0;
+  color: var(--ui-muted);
+}
+.ui-break,
+.ui-break .ant-descriptions-item-content {
+  overflow-wrap: anywhere;
+}
 
 /* Văn bản hướng dẫn nhiều đoạn, nhập danh mục */
 .ui-prose p {

@@ -9,6 +9,7 @@ import { ACTIONS, ACTION_LABEL, MODULES, MODULE_ACTIONS, normalizePerm, vnDateTi
 import { Btn, DataTable, Empty, Facts, FormField, FormGrid, Loading, Modal, Note, PageHead, Panel, Pill, SearchBox, Stack, Toolbar, confirmDialog, normFilter, type Column } from '../../ui';
 import { refreshAll, useStore } from '../../store';
 import { del, get, post, put } from '../../lib/api';
+import { AmsUserPicker, type AddedUser } from './AmsUserPicker';
 
 const SECTIONS = [
   ['users', 'Người dùng'],
@@ -61,14 +62,55 @@ interface User {
   mustChangePassword: boolean;
   lastLoginAt: string | null;
   version: number;
+  /** T23: 'password' | 'sso' (đăng nhập qua AMS); tài khoản SSO đã gắn AMS (ssoBound) hay chờ gắn theo mã nhân viên. */
+  authSource: 'password' | 'sso';
+  employeeCode: string | null;
+  department: string | null;
+  ssoBound: boolean;
+  amsId: string | null;
 }
 
 function Users() {
   const { data, error, reload } = useLoad<{ users: User[] }>('/admin/users');
+  const options = useLoad<{ sso: boolean }>('/auth/options').data;
+  const projects = useStore((s) => s.projects);
+  const me = useStore((s) => s.boot?.user.id);
   const [q, setQ] = useState('');
   if (error) return <Empty message={error} />;
   if (!data) return <Loading />;
-  const list = data.users.filter((u) => (u.fullName + ' ' + u.email).toLowerCase().includes(q.toLowerCase()));
+  const list = data.users.filter((u) => (u.fullName + ' ' + u.email + ' ' + (u.employeeCode ?? '')).toLowerCase().includes(q.toLowerCase()));
+  // Thêm từ AMS xong → mở ngay biểu mẫu gán vai trò cho người vừa thêm (chưa có quyền thì chưa vào được phần mềm)
+  const afterSsoAdd = (added: AddedUser) => {
+    reload();
+    toast('Đã thêm người dùng.');
+    Promise.all([get<{ users: User[] }>('/admin/users'), get<{ roles: Role[] }>('/admin/roles')])
+      .then(([u, r]) =>
+        open(
+          <AssignForm
+            users={u.users}
+            roles={r.roles}
+            projects={projects.map((p) => ({ id: p.id, label: [p.code, p.title].filter(Boolean).join(' · ') }))}
+            initialUserId={added.id}
+            intro={<Note>{added.fullName} chưa có vai trò nào nên chưa vào được phần mềm. Gán vai trò để cấp quyền truy cập.</Note>}
+            onSaved={close}
+          />,
+        ),
+      )
+      .catch((e) => (close(), fail(e)));
+  };
+  const unbind = (u: User) =>
+    confirmDialog({
+      title: 'Gỡ gắn AMS',
+      body: `Gỡ gắn tài khoản AMS khỏi ${u.fullName}? Người dùng bị đăng xuất; tài khoản tự gắn lại ở lần đăng nhập SSO tiếp theo của nhân viên có mã ${u.employeeCode ?? '—'}.`,
+      submit: 'Gỡ gắn AMS',
+      danger: true,
+      onConfirm: async () => {
+        await post(`/admin/users/${u.id}/sso-unbind`);
+        close();
+        reload();
+        toast('Đã gỡ gắn AMS.');
+      },
+    });
   const showTemp = (title: string, temp: string) =>
     open(
       <Modal title={title}>
@@ -87,7 +129,14 @@ function Users() {
       render: (u) => (
         <>
           {u.fullName}
+          {u.authSource === 'sso' ? (
+            <span className="ui-sso-tag">
+              <Pill value="SSO" color="purple" />
+            </span>
+          ) : null}
           <small className="ui-sub">{u.email}</small>
+          {u.authSource === 'sso' ? <small className="ui-sub">{['Mã NV ' + (u.employeeCode ?? '—'), u.department].filter(Boolean).join(' · ')}</small> : null}
+          {u.authSource === 'sso' && !u.ssoBound ? <small className="ui-sub">Chờ gắn AMS ở lần đăng nhập SSO đầu tiên</small> : null}
         </>
       ),
     },
@@ -112,9 +161,18 @@ function Users() {
           <Btn size="small" onClick={() => open(<UserForm user={u} onSaved={() => (reload(), close())} />)}>
             Sửa
           </Btn>
-          <Btn size="small" onClick={() => post<{ tempPassword: string }>(`/admin/users/${u.id}/reset-password`).then((r) => showTemp('Đã đặt lại mật khẩu', r.tempPassword)).catch(fail)}>
-            Đặt lại mật khẩu
-          </Btn>
+          {u.authSource === 'sso' ? (
+            // không tự gỡ gắn AMS của mình (máy chủ cũng chặn) — sẽ tự đăng xuất chính mình
+            u.ssoBound && u.id !== me ? (
+              <Btn size="small" onClick={() => unbind(u)}>
+                Gỡ gắn AMS
+              </Btn>
+            ) : null
+          ) : (
+            <Btn size="small" onClick={() => post<{ tempPassword: string }>(`/admin/users/${u.id}/reset-password`).then((r) => showTemp('Đã đặt lại mật khẩu', r.tempPassword)).catch(fail)}>
+              Đặt lại mật khẩu
+            </Btn>
+          )}
           {u.status === 'Hoạt động' ? (
             <Btn size="small" kind="danger" onClick={() => post(`/admin/users/${u.id}/lock`).then(() => (reload(), toast('Đã khóa tài khoản.'))).catch(fail)}>
               Khóa
@@ -132,13 +190,20 @@ function Users() {
     <Panel
       title="Người dùng"
       action={
-        <Btn icon="plus" kind="primary" onClick={() => open(<UserForm onSaved={(temp) => (reload(), temp ? showTemp('Đã tạo người dùng', temp) : close())} />)}>
-          Thêm người dùng
-        </Btn>
+        <Space size={8} wrap>
+          {options?.sso ? (
+            <Btn icon="plus" kind="primary" onClick={() => open(<AmsUserPicker onAdded={afterSsoAdd} />)}>
+              Thêm từ AMS
+            </Btn>
+          ) : null}
+          <Btn icon="plus" kind={options?.sso ? '' : 'primary'} onClick={() => open(<UserForm onSaved={(temp) => (reload(), temp ? showTemp('Đã tạo người dùng', temp) : close())} />)}>
+            Thêm người dùng
+          </Btn>
+        </Space>
       }
     >
       <Toolbar>
-        <SearchBox placeholder="Tìm họ tên, email" value={q} onChange={setQ} />
+        <SearchBox placeholder="Tìm họ tên, email, mã nhân viên" value={q} onChange={setQ} />
       </Toolbar>
       <DataTable columns={columns} rows={list} rowKey={(u) => u.id} />
     </Panel>
@@ -147,12 +212,15 @@ function Users() {
 
 function UserForm({ user, onSaved }: { user?: User; onSaved: (temp?: string) => void }) {
   const [v, setV] = useState({ email: user?.email ?? '', fullName: user?.fullName ?? '', isSystemAdmin: !!user?.isSystemAdmin, canCreateProject: !!user?.canCreateProject, password: '' });
+  const sso = user?.authSource === 'sso';
+  const [employeeCode, setEmployeeCode] = useState(user?.employeeCode ?? '');
   return (
     <Modal
       title={user ? 'Sửa người dùng' : 'Thêm người dùng'}
       onSubmit={async () => {
         if (user) {
-          await put(`/admin/users/${user.id}`, { ...v, password: undefined, version: user.version });
+          // Mã nhân viên chỉ gửi cho tài khoản SSO chưa gắn AMS (đã gắn thì máy chủ giữ nguyên)
+          await put(`/admin/users/${user.id}`, { ...v, password: undefined, employeeCode: sso && !user.ssoBound ? employeeCode : undefined, version: user.version });
           onSaved();
         } else {
           const r = await post<{ tempPassword: string }>('/admin/users', { ...v, password: v.password || undefined });
@@ -170,6 +238,11 @@ function UserForm({ user, onSaved }: { user?: User; onSaved: (temp?: string) => 
         {!user ? (
           <FormField label="Mật khẩu tạm (để trống: hệ thống tự sinh)" wide htmlFor="f-user-password">
             <Input id="f-user-password" minLength={8} value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} />
+          </FormField>
+        ) : null}
+        {sso ? (
+          <FormField label="Mã nhân viên" required={!user!.ssoBound} wide htmlFor="f-user-code" extra={user!.ssoBound ? 'Đã gắn AMS — gỡ gắn AMS trước nếu cần sửa mã nhân viên.' : undefined}>
+            <Input id="f-user-code" required={!user!.ssoBound} disabled={user!.ssoBound} maxLength={50} autoCapitalize="none" spellCheck={false} value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} />
           </FormField>
         ) : null}
       </FormGrid>
@@ -391,10 +464,26 @@ function Assignments() {
   );
 }
 
-function AssignForm({ users, roles, projects, onSaved }: { users: User[]; roles: Role[]; projects: { id: string; label: string }[]; onSaved: () => void }) {
-  const [v, setV] = useState({ userId: '', roleId: '', projectId: '' });
+function AssignForm({
+  users,
+  roles,
+  projects,
+  onSaved,
+  initialUserId = '',
+  intro,
+}: {
+  users: User[];
+  roles: Role[];
+  projects: { id: string; label: string }[];
+  onSaved: () => void;
+  /** Chọn sẵn người dùng (vừa thêm từ AMS). */
+  initialUserId?: string;
+  intro?: ReactNode;
+}) {
+  const [v, setV] = useState({ userId: initialUserId, roleId: '', projectId: '' });
   return (
     <Modal title="Gán vai trò" onSubmit={async () => (await post('/admin/assignments', { ...v, projectId: v.projectId === '*' ? null : v.projectId }), onSaved())}>
+      {intro}
       <FormGrid>
         <FormField label="Người dùng" required htmlFor="f-assign-user">
           <Select
@@ -599,6 +688,18 @@ function Settings() {
             ['Dung lượng tệp tối đa', String(data.env.uploadMaxMb) + ' MB'],
             ['Ngày cố định (APP_TODAY)', String(data.env.appToday ?? 'Không — theo ngày thực')],
             ['Email nhắc hạn (đợt 2)', data.env.mailEnabled ? 'Đang bật' : 'Chưa bật'],
+          ]}
+        />
+      </Panel>
+      <Panel title="Đăng nhập SSO qua AMS" subtitle="Đặt bằng biến môi trường SSO_CLIENT_ID, AMS_API_URL, SSO_REDIRECT_URI, SSO_TOKEN_KEY, PASSWORD_LOGIN_ENABLED (docs/VAN_HANH.md).">
+        <Facts
+          className="ui-break"
+          items={[
+            ['Đăng nhập SSO', data.env.ssoEnabled ? 'Đang bật · client ' + String(data.env.ssoClientId) : 'Chưa bật'],
+            ['Địa chỉ callback (đăng ký trên AMS)', String(data.env.ssoRedirectUri ?? '—')],
+            ['Địa chỉ AMS', String(data.env.amsApiUrl ?? '—')],
+            ['Khóa mã hóa token AMS', data.env.ssoTokenKey ? 'Đã cấu hình' : 'Chưa cấu hình — không tìm được người dùng trên AMS'],
+            ['Đăng nhập bằng mật khẩu', data.env.passwordLoginEnabled ? 'Đang bật' : 'Đã tắt'],
           ]}
         />
       </Panel>

@@ -21,6 +21,20 @@ test('tổng quan + danh mục trên điện thoại', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('trang đăng nhập SSO trên điện thoại: nút SSO, thông báo không có quyền, biểu mẫu mật khẩu thu gọn (T23)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/?sso_error=no_access');
+  await expect(page.getByRole('alert').filter({ hasText: 'Bạn không có quyền truy cập phần mềm Quản trị gói thầu.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Đăng nhập bằng tài khoản AMS (SSO)' })).toBeInViewport();
+  await expect(page.getByLabel('Email hoặc tên đăng nhập')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Đăng nhập bằng mật khẩu' }).click();
+  await expect(page.getByLabel('Email hoặc tên đăng nhập')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});
+
 test('hộp thoại nhập liệu toàn màn hình: chỉ thân cuộn, tiêu đề và nút Lưu đứng yên (T20)', async ({ page }) => {
   const errors = watchErrors(page);
   await loginAdmin(page);

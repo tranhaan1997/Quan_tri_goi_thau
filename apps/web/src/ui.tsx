@@ -415,6 +415,7 @@ export function Modal({
   noValidate,
   dirty,
   status,
+  focusInput,
 }: {
   title: string;
   children: ReactNode;
@@ -430,6 +431,8 @@ export function Modal({
   dirty?: boolean;
   /** Dòng trạng thái bên trái chân hộp thoại (tóm tắt lỗi biểu mẫu). */
   status?: ReactNode;
+  /** Đặt con trỏ vào ô nhập đầu tiên khi mở; mặc định chỉ hộp thoại có nút lưu (`onSubmit`). Hộp thoại tìm kiếm bật riêng. */
+  focusInput?: boolean;
 }) {
   const close = useStore((s) => s.closeDialog);
   const { modal } = AntApp.useApp();
@@ -494,7 +497,7 @@ export function Modal({
       afterOpenChange={(open) => {
         // người dùng đã kịp bấm vào một ô trong lúc hộp thoại đang mở ra → không giành lại con trỏ (mất phím đang gõ)
         const form = formRef.current;
-        if (open && onSubmit && !full && form && !form.contains(document.activeElement)) form.querySelector<HTMLElement>(FIRST_INPUT)?.focus();
+        if (open && (focusInput ?? !!onSubmit) && !full && form && !form.contains(document.activeElement)) form.querySelector<HTMLElement>(FIRST_INPUT)?.focus();
       }}
     >
       <form

@@ -28,11 +28,34 @@ export async function expectCentered(page: Page, frame: Locator) {
 /** Điều hướng chính (thanh bên trên máy tính, ngăn kéo trên điện thoại). */
 export const nav = (page: Page) => page.getByRole('navigation', { name: 'Điều hướng chính' });
 
+/** Đăng nhập bằng mật khẩu. SSO bật (T23) thì biểu mẫu mật khẩu thu gọn sau nút "Đăng nhập bằng mật khẩu". */
 export async function login(page: Page, email: string, password: string) {
   await page.goto('/');
-  await page.getByLabel('Email hoặc tên đăng nhập').fill(email);
+  const toggle = page.getByRole('button', { name: 'Đăng nhập bằng mật khẩu' });
+  const emailBox = page.getByLabel('Email hoặc tên đăng nhập');
+  await expect(toggle.or(emailBox)).toBeVisible();
+  if (await toggle.isVisible()) await toggle.click();
+  await emailBox.fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+}
+
+/** Người dùng mẫu của AMS giả lập (apps/api/test/fake-ams.ts). */
+export const AMS = {
+  admin: 'Nguyễn Văn Quản Trị', // OPER_ID 101, ACT001 — quản trị SSO tạo sẵn bởi e2e-reset
+  planner: 'Trần Thị Kế Hoạch', // OPER_ID 102, ACT002 — chưa có tài khoản
+  pending: 'Đỗ Thị Chờ Gắn', // OPER_ID 106, ACT006
+};
+
+/**
+ * Đăng nhập SSO: nút SSO → trang chọn người dùng của AMS giả lập → quay về phần mềm. Chỉ dùng khi trình duyệt chưa có
+ * phiên AMS (ngữ cảnh mới hoặc vừa đăng xuất khỏi AMS) — có phiên thì AMS cho qua luôn, không hiện trang chọn.
+ */
+export async function loginSso(page: Page, amsUser: string) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Đăng nhập bằng tài khoản AMS (SSO)' }).click();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập AMS (giả lập)' })).toBeVisible();
+  await page.getByRole('link', { name: amsUser, exact: true }).click();
 }
 
 /** Đăng nhập quản trị; lần đầu đổi mật khẩu tạm. */

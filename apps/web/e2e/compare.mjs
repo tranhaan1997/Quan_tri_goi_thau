@@ -46,9 +46,14 @@ for (const width of [1440, 390]) {
   const cn = await browser.newContext({ viewport });
   const pn = await cn.newPage();
   await pn.goto(NEW);
-  await pn.getByLabel('Email').fill(process.env.NEW_USER ?? 'admin@act.local');
+  // SSO bật (T23): biểu mẫu mật khẩu thu gọn sau nút "Đăng nhập bằng mật khẩu"
+  const toggle = pn.getByRole('button', { name: 'Đăng nhập bằng mật khẩu' });
+  const emailBox = pn.getByLabel('Email hoặc tên đăng nhập');
+  await toggle.or(emailBox).first().waitFor();
+  if (await toggle.isVisible()) await toggle.click();
+  await emailBox.fill(process.env.NEW_USER ?? 'admin@act.local');
   await pn.getByLabel('Mật khẩu', { exact: true }).fill(process.env.NEW_PASS ?? 'Admin@123456');
-  await pn.getByRole('button', { name: 'Đăng nhập' }).click();
+  await pn.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await pn.waitForSelector('main');
   for (const pg of pages) {
     await pn.goto(NEW + pg.next);

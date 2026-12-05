@@ -19,6 +19,10 @@ async function main() {
     ['ketoan@e2e.local', 'Kế toán dự án'],
   ])
     await prisma.user.create({ data: { id: randomUUID(), email, fullName, passwordHash: await hashPassword('Matkhau@123'), mustChangePassword: false } });
+  // quản trị đăng nhập SSO (T23), đã gắn người dùng mẫu OPER_ID 101 / ACT001 của AMS giả lập (test/fake-ams.ts)
+  await prisma.user.create({
+    data: { id: randomUUID(), email: 'quantri@ams.test', fullName: 'Nguyễn Văn Quản Trị', authSource: 'sso', ssoSubject: '101', employeeCode: 'ACT001', passwordHash: null, isSystemAdmin: true, canCreateProject: true, mustChangePassword: false },
+  });
   console.log('e2e-reset: xong');
   await prisma.$disconnect();
 }
